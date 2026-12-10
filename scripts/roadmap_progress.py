@@ -11,7 +11,8 @@ Usage:
 
 With `--check` nothing is written: the script exits 1 when the committed table disagrees
 with the tasks, and prints the table that would be right. Without it the block between
-the PROGRESS markers is replaced.
+the PROGRESS markers is replaced. A path that does not exist, or a directory, is refused
+with one line naming the path and exit 2, as `validate.py` refuses a missing corpus.
 """
 
 from __future__ import annotations
@@ -141,10 +142,28 @@ def replace_block(text: str, body: str) -> str:
     return f"{head}{START}\n{body}\n{end}{tail}"
 
 
+def open_error(path: Path) -> str | None:
+    """One sentence on why this path cannot be a roadmap, or None when it can be read.
+
+    The script is a required check, so a bad argument is refused the way every other
+    refusal in this repository is: one line naming the path, and exit 2, rather than an
+    `IsADirectoryError` or `FileNotFoundError` traceback.
+    """
+    if path.is_dir():
+        return f"roadmap_progress: {path} is a directory, not a roadmap file"
+    if not path.exists():
+        return f"roadmap_progress: no roadmap file at {path}"
+    return None
+
+
 def main(argv: list[str]) -> int:
     check = "--check" in argv
     given = [arg for arg in argv if arg != "--check"]
     path = Path(given[0]) if given else Path(__file__).resolve().parents[1] / "ROADMAP.md"
+    refusal = open_error(path)
+    if refusal is not None:
+        print(refusal, file=sys.stderr)
+        return 2
     text = path.read_text(encoding="utf-8")
     if START not in text or END not in text:
         raise SystemExit(f"roadmap_progress: the file has no {START} ... {END} block")

@@ -35,6 +35,7 @@ non-zero and says why in one line.
 | A synthetic fixture says so. | `SCHEMA.md` 3: `kind = "synthetic"` may carry none of the five provenance keys and its `scenario` must start with `synthetic:`. `SyntheticFixtures` covers both halves. |
 | Standard library only. | D-02 in `ROADMAP.md`. `validate.py` and `tools/capture.py` import nothing outside it. `requirements-dev.txt` is dev tooling, not a runtime dependency. |
 | Tests do not touch the network. | The only sockets in the suite are two loopback HTTP servers created inside the test process. `FakeHorizon` patches `capture.fetch` and records every URL it is asked for, so each local refusal asserts that the account was never requested. |
+| A gate is handed a path it cannot read. | `scripts/roadmap_progress.py` refuses a directory or a path that does not exist with one line naming the path and exit 2, the convention `validate.py` already uses for a missing corpus. |
 | Never weaken, skip or delete a check to make something pass. | If a test is wrong, fix the test and say why in the pull request. If a check is wrong, the check is the bug and the PR is about the check. |
 
 ## Workflow
