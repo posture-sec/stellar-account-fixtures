@@ -253,3 +253,5 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 | 2026-12-09 22:40 | ci: add the supply-chain malware scan gate. It scans every tracked file for the PolinRider indicators (invisible Unicode, decode-and-eval loaders, install-hook droppers, VS Code auto-run tasks, credential harvesting and exfiltration endpoints) plus risky workflow triggers, and runs OSV-Scanner over the lockfiles. The workflow runs on `pull_request` and on `push` to `main` with a read-only token, so a pull request under scan cannot reach secrets. | none ticked |
 |---|---|---|
 
+
+<!-- updated -->
