@@ -13,12 +13,29 @@ fixtures/<fixture-id>/
 corpus/
   root-<network>.json  the Horizon root document captured alongside the fixture
   root-<network>.toml  provenance for that document: url, capture time, sha256
+  *.md              reference notes on shapes, signers, thresholds and provenance
 tools/
   capture.py        writes a new captured fixture and its root document
+  manifest.py       prints one JSON line per fixture for consumers to pin content
+scripts/
+  roadmap_progress.py     regenerates the ROADMAP.md progress table
+  sync_readme.py          regenerates README metrics, tables and badge data
+  check_roadmap_touched.sh  fails a pull request that skips ROADMAP.md
+  check_action_pins.py    checks workflow actions are pinned by commit SHA
+  check_docs_links.py     checks relative documentation links and anchors
+docs/
+  *.md              contributor reference pages; WAVE_SUBMISSION.md is the wave packet
+site/
+  generated documentation site and Shields.io badge JSON under site/data/
+.github/
+  workflows/        CI, roadmap gate, Scorecard, Pages and posture watch
+  ISSUE_TEMPLATE/   the PI-1 task, fixture request, bug and config forms
 validate.py         checks the whole tree against this schema
-test_validate.py    the tests for both
-tests/
-  test_roadmap_gate.py  the two roadmap gate scripts, run as subprocesses
+test_validate.py    the corpus and capture tests
+README.md           the tour, generated tables and coverage gaps
+CONTRIBUTING.md     the rules table and contributor workflow
+SCHEMA.md           this contract
+ROADMAP.md          tasks, gates, progress table and decision log
 ```
 
 A fixture id is kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`) and equals its directory name.

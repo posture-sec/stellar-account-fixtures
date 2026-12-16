@@ -1,6 +1,6 @@
 # ROADMAP: Stellar account fixtures
 
-Last updated: 2026-12-09T22:40Z (ci: add the supply-chain malware scan gate)
+Last updated: 2026-12-16 19:22Z (document layout, CI pipeline, issue template and test counts)
 
 A corpus of public Stellar account reads, their provenance, and the validator that keeps
 the provenance honest. Nothing here is a claim about whether an account is well
@@ -37,8 +37,8 @@ empty gap list is gate G2.
 | 0 | Ground truth | 6 | 6 | 100% |
 | 1 | Repository wrapper | 10 | 10 | 100% |
 | 2 | Coverage | 49 | 51 | 96% |
-| 3 | Consumer contract | 4 | 5 | 80% |
-| **All phases** | **Readiness total** | **69** | **72** | **96%** |
+| 3 | Consumer contract | 8 | 9 | 89% |
+| **All phases** | **Readiness total** | **73** | **76** | **96%** |
 | Gates | G1 to G5 | 3 | 5 | 60% |
 <!-- PROGRESS:END -->
 
@@ -186,6 +186,10 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 - [ ] **3.3** Airlock's Stellar-side detectors use at least one fixture from here. S. Deps: 3.1. Done when: G5 is ticked with the two repository names. **Issue:** #19.
 - [x] **3.4** This corpus reads one of its own captures back from the chain through the sibling action: `.posture/gauge.toml` declares the account behind `fixtures/testnet-multisig` as the capture describes it, and `.github/workflows/posture-watch.yml` runs that declaration on a schedule by `uses: posture-sec/stellar-posture-watch@<sha>`. S. Deps: none. Done when: the workflow has run on a runner from `main`, the tracking issue it maintains is named here with its label and the ledger it read, and the action's own roadmap can say a repository other than its own consumes it. **Issue:** #27. (done 2026-11-05 08:11: three dispatches of `posture-watch.yml` from `main` at `71dfffc`, whose logs are in section 7's row, opened issue #29 with the label `fixture-drift` at ledger 5568533 and left it alone on the run after that, and the action's own roadmap now names this repository as its second consumer.)
 - [x] **3.5** Generate the README uncovered-shape list from the `SCHEMA.md` Section 5 vocabulary and the union of fixture sidecar shapes. S. Deps: 0.4. Done when: `scripts/sync_readme.py` renders the marked list, `--check` detects drift, and `tests/test_readme_gap_list.py` verifies derivation and check-mode enforcement. **Issue:** #103. (done 2026-11-24: generated the README shape-gap block from schema labels and fixture sidecars, and added derivation and stale-check tests.)
+- [x] **3.6** List every shipped top-level path in `SCHEMA.md` section 1, including `tools/manifest.py` and `scripts/`. S. Deps: none. Done when: each path has a one-line purpose and the section stays at top-level listing. **Issue:** #182. (done 2026-12-16: `SCHEMA.md` section 1 now lists all shipped paths.)
+- [x] **3.7** Publish `docs/ci-pipeline.md` documenting each `.github/workflows/ci.yml` step and its local equivalent. S. Deps: none. Done when: steps, order and limits are described and `CONTRIBUTING.md` links the page. **Issue:** #131. (done 2026-12-16: added `docs/ci-pipeline.md` and linked it from `CONTRIBUTING.md`.)
+- [x] **3.8** Publish `docs/issue-template.md` with a section-by-section PI-1 walkthrough and a filled specimen. S. Deps: none. Done when: all nine sections are explained, the specimen is complete and `CONTRIBUTING.md` links the page. **Issue:** #127. (done 2026-12-16: added `docs/issue-template.md` and linked it from `CONTRIBUTING.md`.)
+- [x] **3.9** Reconcile test counts into one derived source and publish `docs/test-counts.md`. S. Deps: none. Done when: discovery derivation is documented, static prose counts are replaced by generated-table references and `CONTRIBUTING.md` links the page. **Issue:** #126. (done 2026-12-16: added `docs/test-counts.md`, removed static counts from README and CONTRIBUTING.)
 
 ## 6. Decision log
 
@@ -201,6 +205,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 ## 7. Changelog
 
 | When | What | Tasks |
+| 2026-12-16 19:22 | Tasks 3.6 to 3.9 (closing #182, #131, #127, #126): list all shipped paths in `SCHEMA.md` section 1, add `docs/ci-pipeline.md`, `docs/issue-template.md` and `docs/test-counts.md`, link them from `CONTRIBUTING.md` and replace static test counts with generated-table references. | 3.6, 3.7, 3.8, 3.9 |
 | 2026-11-26 02:12 | Task 2.51 (closing #104): add `scripts/check_docs_links.py` to verify relative markdown links and heading anchors across `README.md`, `CONTRIBUTING.md`, `SCHEMA.md`, and `docs/`, plus subprocess tests in `tests/test_docs_link_check.py`, and regenerate README metrics and badges via `scripts/sync_readme.py`. Issue #6 (Gate G5) stays unticked because external consumer CI proof in Gauge or Airlock cannot be created inside this repository. | 2.51 |
 | 2026-11-25 10:15 | Repair the duplicated roadmap tail that the 2.54 merge appended: conflict markers, a second copy of Phase 3, the decision log and the changelog, and tasks 2.39 to 2.42 repeated as 2.48 to 2.52. Phase 2 is one numbered run from 2.1 to 2.50, the changelog references point at the tasks they describe, and `tests/test_roadmap_task_guard.py` fails when a merge drops task lines, reuses a number or names a task the list does not contain. |
 | 2026-11-25 09:31 | Task 2.50 (closing #68) pins the scope of `check_root`: an unparseable `corpus/root-orphan.json` alongside valid fixtures produces no problem and is not opened, while the declared networks' root documents and sidecars are read. A third case retires every testnet fixture and shows that a malformed `root-testnet.json` is then left untouched, which is the design implication for network cleanups. `check_root`, network discovery and the shipped `corpus/` are unchanged. README metrics and badge data were regenerated for the three added cases. Verified locally: `python3 validate.py`, both unittest suites, `ruff check .`, `ruff format --check .`, `mypy`, `roadmap_progress.py --check` and `sync_readme.py --check` all exit 0. | 2.44 |

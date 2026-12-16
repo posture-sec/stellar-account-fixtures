@@ -204,15 +204,17 @@ that the label stays uncovered rather than being manufactured with a capture.
 
 ```
 python3 validate.py                 # corpus against its own sidecars
-python3 -m unittest test_validate    # 95 tests, no network except two loopback checks
-python3 -m unittest discover -s tests -t tests   # 18 cases that run the two roadmap gate scripts
+python3 -m unittest test_validate                  # corpus and capture tests
+python3 -m unittest discover -s tests -t tests     # supporting, documentation and gate tests
 ruff check . && ruff format --check .
 mypy
 python3 scripts/roadmap_progress.py --check ROADMAP.md   # the table is derived, not typed
 ```
 
-`.github/workflows/ci.yml` runs those on Python 3.11 for every pull request and every push
-to `main`; `.github/workflows/roadmap-check.yml` is the roadmap gate. The run that proves
+`.github/workflows/ci.yml` runs those on Python 3.11 and 3.12 for every pull request and
+every push to `main`; `.github/workflows/roadmap-check.yml` is the roadmap gate. The Status
+table above is generated from the same unittest discovery by `scripts/sync_readme.py`; see
+`docs/test-counts.md` for how the count is derived. The run that proves
 they passed on GitHub is recorded with its date in `ROADMAP.md`, not here.
 
 One workflow here reads the chain rather than the tree.
