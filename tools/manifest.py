@@ -4,6 +4,14 @@
 Prints one JSON object per line with id, account_id, network, ledger and sha256, sorted by id,
 allowing consumer test suites (such as Gauge) to pin the corpus by cryptographic content rather
 than repository commit hash.
+
+A directory under ``fixtures/`` that holds one of ``account.json`` and ``fixture.toml`` but
+not the other is a fixture that lost a file or was half written, and it is reported, not
+skipped: one line on stderr in the words ``validate.py`` uses (``fixtures/<name>: missing
+file(s): <file>``) and exit status 1. A directory is skipped silently only when it holds
+neither file, and a directory whose name starts with a dot (``.git``, ``.cache``) is never
+looked at. No partial record is ever printed; the records of complete fixtures still are,
+one JSON object per line.
 """
 
 from __future__ import annotations
@@ -17,6 +25,29 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 FIXTURES_DIR = REPO_ROOT / "fixtures"
+
+
+REQUIRED_FILES = ("account.json", "fixture.toml")
+
+
+def find_incomplete(fixtures_dir: Path | None = None) -> list[str]:
+    """Name each directory that holds one of the two fixture files but not the other.
+
+    The messages are ``validate.py``'s: ``fixtures/<name>: missing file(s): <file>``. A
+    directory with neither file, and any directory whose name starts with a dot, is not a
+    fixture and is not reported.
+    """
+    target_dir = fixtures_dir or FIXTURES_DIR
+    if not target_dir.is_dir():
+        return []
+    problems: list[str] = []
+    for fixture_dir in sorted(target_dir.iterdir()):
+        if not fixture_dir.is_dir() or fixture_dir.name.startswith("."):
+            continue
+        missing = [name for name in REQUIRED_FILES if not (fixture_dir / name).is_file()]
+        if len(missing) == 1:
+            problems.append(f"fixtures/{fixture_dir.name}: missing file(s): {missing[0]}")
+    return problems
 
 
 def build_manifest(fixtures_dir: Path | None = None) -> list[dict[str, object]]:
@@ -51,10 +82,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.parse_args()
 
+    incomplete = find_incomplete()
     records = build_manifest()
     for record in records:
         print(json.dumps(record, sort_keys=True))
-    return 0
+    for problem in incomplete:
+        print(f"manifest: {problem}", file=sys.stderr)
+    return 1 if incomplete else 0
 
 
 if __name__ == "__main__":
