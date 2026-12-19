@@ -404,11 +404,16 @@ def validate_fixture(corpus: Corpus, directory: Path, seen_ids: dict[str, str]) 
         if corpus.reporting:
             corpus.report.append(f"{where}: {REPORT_UNREADABLE}")
 
-    files = {p.name for p in directory.iterdir() if p.is_file()}
+    entries = list(directory.iterdir())
+    files = {p.name for p in entries if p.is_file()}
     extra = sorted(files - ALLOWED_FILES)
     missing = sorted(ALLOWED_FILES - files)
     if extra:
         corpus.error(where, f"unexpected file(s): {', '.join(extra)}")
+    # A directory is more than a third file. It is only named, never listed: a symlink to a
+    # directory is reported like any other and is not followed.
+    for name in sorted(p.name for p in entries if p.is_dir()):
+        corpus.error(where, f"unexpected directory: {name}")
     if missing:
         corpus.error(where, f"missing file(s): {', '.join(missing)}")
     if missing:
