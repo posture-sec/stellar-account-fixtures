@@ -14,12 +14,12 @@ class CountNetworksTest(unittest.TestCase):
     def test_real_corpus_split_is_twelve_mainnet_three_testnet(self) -> None:
         self.assertEqual(sync_readme.count_networks(), (12, 3))
 
-    def test_missing_directory_returns_default_split(self) -> None:
+    def test_missing_directory_returns_zero_split(self) -> None:
         original = sync_readme.FIXTURES_DIR
         try:
             with tempfile.TemporaryDirectory() as tmp:
                 sync_readme.FIXTURES_DIR = Path(tmp) / "absent"
-                self.assertEqual(sync_readme.count_networks(), (8, 1))
+                self.assertEqual(sync_readme.count_networks(), (0, 0))
         finally:
             sync_readme.FIXTURES_DIR = original
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Generate a JSON Lines manifest of corpus fixtures for external consumers (issue #17, #18).
 
-Prints one JSON object per line with id, account_id, network, ledger and sha256, sorted by id,
-allowing consumer test suites (such as Gauge) to pin the corpus by cryptographic content rather
-than repository commit hash.
+Prints one JSON object per line with id, account_id, network, ledger, kind and sha256, sorted
+by id, allowing consumer test suites (such as Gauge) to pin the corpus by cryptographic content
+rather than repository commit hash.
 """
 
 from __future__ import annotations
@@ -19,6 +19,10 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 FIXTURES_DIR = REPO_ROOT / "fixtures"
 
 
+class ManifestError(Exception):
+    """A sidecar sha256 disagrees with the account.json bytes beside it."""
+
+
 def build_manifest(fixtures_dir: Path | None = None) -> list[dict[str, object]]:
     target_dir = fixtures_dir or FIXTURES_DIR
     if not target_dir.is_dir():
@@ -31,14 +35,18 @@ def build_manifest(fixtures_dir: Path | None = None) -> list[dict[str, object]]:
         if fixture_dir.is_dir() and sidecar.is_file() and account_file.is_file():
             with open(sidecar, "rb") as f:
                 data = tomllib.load(f)
-            digest = str(data.get("sha256", ""))
-            if not digest and account_file.is_file():
-                digest = hashlib.sha256(account_file.read_bytes()).hexdigest()
+            digest = hashlib.sha256(account_file.read_bytes()).hexdigest()
+            declared = data.get("sha256", "")
+            if isinstance(declared, str) and declared and declared != digest:
+                raise ManifestError(
+                    f"{sidecar}: sidecar sha256 {declared} does not match account.json ({digest})"
+                )
             record: dict[str, object] = {
                 "id": str(data.get("id", fixture_dir.name)),
                 "account_id": str(data.get("account_id", "")),
                 "network": str(data.get("network", "")),
                 "ledger": data.get("ledger"),
+                "kind": str(data.get("kind", "")),
                 "sha256": digest,
             }
             records.append(record)
@@ -51,7 +59,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.parse_args()
 
-    records = build_manifest()
+    try:
+        records = build_manifest()
+    except ManifestError as exc:
+        print(f"manifest: {exc}", file=sys.stderr)
+        return 1
     for record in records:
         print(json.dumps(record, sort_keys=True))
     return 0
