@@ -201,7 +201,9 @@ def sync(*, check: bool = False) -> bool:
     fixtures_count = count_fixtures()
     mainnet_count, testnet_count = count_networks()
     test_count = count_tests()
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    # A check is read only: it must not create the directory it is about to compare against.
+    if not check:
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
 
     badges = {
         DATA_DIR / "badge-fixtures.json": build_badge_json(
