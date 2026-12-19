@@ -39,13 +39,15 @@ class BuildManifestTest(unittest.TestCase):
     def test_sorts_by_id_and_uses_exact_record_fields(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            write_fixture(root, "z-dir", fixture_id="alpha", sha="a" * 64)
-            write_fixture(root, "a-dir", fixture_id="zeta", sha="b" * 64)
+            body = b'{"account_id": "G"}\n'
+            digest = hashlib.sha256(body).hexdigest()
+            write_fixture(root, "z-dir", fixture_id="alpha", sha=digest)
+            write_fixture(root, "a-dir", fixture_id="zeta", sha=digest)
             records = manifest.build_manifest(root)
         self.assertEqual([r["id"] for r in records], ["alpha", "zeta"])
         self.assertEqual(
             set(records[0]),
-            {"id", "account_id", "network", "ledger", "sha256"},
+            {"id", "account_id", "network", "ledger", "kind", "sha256"},
         )
         self.assertEqual(records[0]["ledger"], 7)
 

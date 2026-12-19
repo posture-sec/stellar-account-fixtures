@@ -86,22 +86,22 @@ and sits under a `### Phase N:` heading.
 
 ## Expected diff
 
-A pull request that ticks task 2.84 changes three things in `ROADMAP.md`: the `Last
+A pull request that ticks task 2.85 changes three things in `ROADMAP.md`: the `Last
 updated` line, the task line, and the regenerated table. The diff looks like this:
 
 ```diff
--Last updated: 2026-12-19T17:40Z (merge upstream and retain all corpus fixes)
-+Last updated: 2026-12-19T18:30Z (document the roadmap progress tooling)
+-Last updated: 2026-12-19T18:22Z (merged main into task branch)
++Last updated: 2026-12-19T18:35Z (document the roadmap progress tooling)
 
--- [ ] **2.84** Document the roadmap progress tooling in `docs/roadmap-progress.md`. **Issue:** #123.
-+- [x] **2.84** Document the roadmap progress tooling in `docs/roadmap-progress.md`. **Issue:** #123. (done 2026-12-19 18:30: added the guide and regenerated the table.)
+-- [ ] **2.85** Document the roadmap progress tooling in `docs/roadmap-progress.md`. **Issue:** #123.
++- [x] **2.85** Document the roadmap progress tooling in `docs/roadmap-progress.md`. **Issue:** #123. (done 2026-12-19 18:35: added the guide and regenerated the table.)
 
  | Phase | Name | Done | Total | Progress |
  |---|---|---|---|---|
--| 2 | Coverage | 81 | 83 | 98% |
-+| 2 | Coverage | 85 | 87 | 98% |
--| **All phases** | **Readiness total** | **106** | **109** | **97%** |
-+| **All phases** | **Readiness total** | **110** | **113** | **97%** |
+-| 2 | Coverage | 82 | 84 | 98% |
++| 2 | Coverage | 83 | 85 | 98% |
+-| **All phases** | **Readiness total** | **112** | **115** | **97%** |
++| **All phases** | **Readiness total** | **113** | **116** | **97%** |
 ```
 
 The exact numbers depend on the current roadmap. The shape of the diff is the rule: the

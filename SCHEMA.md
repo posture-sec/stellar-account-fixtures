@@ -40,7 +40,8 @@ ROADMAP.md          tasks, gates, progress table and decision log
 
 A fixture id is kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`) and equals its directory name.
 A fixture directory contains exactly `account.json` and `fixture.toml`; a third file is
-a validator problem, because the schema does not know what to do with it.
+a validator problem, because the schema does not know what to do with it, and so is a
+subdirectory, which is reported by name and never entered.
 
 ## 2. account.json
 

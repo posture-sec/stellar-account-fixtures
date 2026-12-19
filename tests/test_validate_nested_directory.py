@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Pin that a nested directory inside a fixture is ignored by the layout check.
+"""Pin how the layout check treats a nested directory inside a fixture.
 
-``validate_fixture`` in ``validate.py`` builds its set of observed names with
-``{p.name for p in directory.iterdir() if p.is_file()}``, so only files count and a
-directory of any depth is invisible to it. That is the behavior this module pins, in
-both directions: a nested directory carrying junk is not reported as an unexpected
-file, and a real extra file beside ``account.json`` still is. Pinning the blind spot
-rather than silently relying on it means a later change to that set is caught here.
+This module used to pin the opposite: ``validate_fixture`` counted only files, so a
+directory of any depth was invisible and a fixture holding a copied tree still passed.
+``SCHEMA.md`` section 1 says a fixture holds exactly ``account.json`` and
+``fixture.toml``, so a directory is a problem (issue #199). The two tests that asserted
+the blind spot now assert one ``unexpected directory`` problem per subdirectory and
+nothing about what is inside it. The message itself is pinned in
+``test_validate_nested_directory_refused.py``; this module keeps the neighbouring
+guarantees: a real extra file is still reported as a file, and a directory does not
+hide a missing file.
 """
 
 from __future__ import annotations
@@ -92,7 +95,7 @@ class ValidateNestedDirectoryTest(unittest.TestCase):
         (self.root / "corpus").mkdir()
         write_root_public(self.root / "corpus")
 
-    def test_nested_directory_is_not_reported_as_an_unexpected_file(self) -> None:
+    def test_nested_directory_is_reported_as_a_directory_and_never_as_a_file(self) -> None:
         nested = self.fixture_dir / "backup" / "2026" / "older"
         nested.mkdir(parents=True)
         (nested / "account.json.bak").write_text("{}\n", encoding="utf-8")
@@ -101,19 +104,25 @@ class ValidateNestedDirectoryTest(unittest.TestCase):
 
         problems, _ = validate.validate(self.root)
 
-        self.assertEqual(problems, [], f"a nested directory must be invisible: {problems}")
+        self.assertEqual(
+            sorted(problems),
+            [
+                f"{WHERE}: unexpected directory: __pycache__",
+                f"{WHERE}: unexpected directory: backup",
+            ],
+        )
         self.assertFalse(
             any("unexpected file" in problem for problem in problems),
             f"a nested directory was reported as an unexpected file: {problems}",
         )
 
-    def test_validate_fixture_sees_only_files_beside_the_two_allowed_ones(self) -> None:
+    def test_validate_fixture_names_a_directory_beside_the_two_allowed_files(self) -> None:
         (self.fixture_dir / "notes").mkdir()
         corpus = validate.Corpus(self.root, report=False)
 
         validate.validate_fixture(corpus, self.fixture_dir, {})
 
-        self.assertEqual(corpus.problems, [], f"unexpected problems: {corpus.problems}")
+        self.assertEqual(corpus.problems, [f"{WHERE}: unexpected directory: notes"])
 
     def test_a_real_extra_file_is_still_reported(self) -> None:
         (self.fixture_dir / "notes.txt").write_text("stray\n", encoding="utf-8")

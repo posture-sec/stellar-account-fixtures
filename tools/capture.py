@@ -100,7 +100,12 @@ def fetch(url: str, cap: int) -> bytes:
     raise RuntimeError(f"{url} unreachable after 3 attempts: {type(last).__name__}")
 
 
-def verify_network(endpoint: str, expected: str) -> str:
+def read_root(endpoint: str, expected: str) -> tuple[str, bytes]:
+    """Fetch the root document once, check its passphrase, and return (version, body).
+
+    The body is the exact bytes that were verified, so a caller that writes the root
+    document to the corpus writes what it checked and does not ask the network again.
+    """
     body = fetch(f"{endpoint}/", ROOT_CAP)
     try:
         root = json.loads(body)
@@ -115,13 +120,17 @@ def verify_network(endpoint: str, expected: str) -> str:
     for key in ("coreversion", "horizon_version"):
         value = root.get(key)
         if value:
-            return str(value)
+            return str(value), body
     print(
         "capture warning: server reports no coreversion or horizon_version; "
         "recording horizon_version='unknown'",
         file=sys.stderr,
     )
-    return "unknown"
+    return "unknown", body
+
+
+def verify_network(endpoint: str, expected: str) -> str:
+    return read_root(endpoint, expected)[0]
 
 
 def toml_escape(value: str) -> str:
@@ -218,7 +227,7 @@ def capture(
             raise Refused(f"{directory} already exists; pass --update to replace it")
         previous_ledger = existing_ledger(directory)
     endpoint = ENDPOINTS[network]
-    core = verify_network(endpoint, PASSPHRASES[network])
+    core, root_body = read_root(endpoint, PASSPHRASES[network])
 
     source = f"{endpoint}/accounts/{account_id}"
     body = fetch(source, ACCOUNT_CAP)
@@ -264,7 +273,6 @@ def capture(
 
     corpus_file = root / "corpus" / f"root-{network}.json"
     corpus_file.parent.mkdir(parents=True, exist_ok=True)
-    root_body = fetch(endpoint + "/", ROOT_CAP)
     root_bytes = (json.dumps(json.loads(root_body), indent=2, sort_keys=True) + "\n").encode(
         "utf-8"
     )

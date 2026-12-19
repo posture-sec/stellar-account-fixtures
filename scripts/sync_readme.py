@@ -47,9 +47,12 @@ def count_fixtures() -> int:
 
 
 def count_networks() -> tuple[int, int]:
-    """Count public (mainnet) and testnet fixtures from sidecar metadata."""
+    """Count public (mainnet) and testnet fixtures from sidecar metadata.
+
+    Returns (0, 0) when fixtures/ is not a directory.
+    """
     if not FIXTURES_DIR.is_dir():
-        return 8, 1
+        return 0, 0
     mainnet = 0
     testnet = 0
     for p in FIXTURES_DIR.iterdir():
@@ -202,7 +205,9 @@ def sync(*, check: bool = False) -> bool:
     fixtures_count = count_fixtures()
     mainnet_count, testnet_count = count_networks()
     test_count = count_tests()
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    # A check is read only: it must not create the directory it is about to compare against.
+    if not check:
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
 
     badges = {
         DATA_DIR / "badge-fixtures.json": build_badge_json(
