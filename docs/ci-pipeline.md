@@ -7,7 +7,7 @@ run in the order the workflow defines, and what a green run does and does not pr
 ## Triggers and job shape
 
 The workflow runs on every pull request and on every push to `main`. It has one job,
-`checks`, published as the check context `ci / python`. The job runs on `ubuntu-latest`
+`checks`, published as `ci / python` on 3.11 and `ci / python (3.12)` on 3.12. The job runs on `ubuntu-latest`
 with a two-version matrix: Python `3.11` and `3.12`. Both matrix entries run the test
 steps; corpus validation, lint, format and type checks run once on `3.11` as the primary
 baseline to keep run times short.

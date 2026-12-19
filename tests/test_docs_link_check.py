@@ -48,7 +48,7 @@ class DocsLinkCheckSubprocessTest(unittest.TestCase):
     def test_repository_docs_resolve_cleanly(self) -> None:
         done = self.run_checker()
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertIn("checked 7 file(s)", done.stdout)
+        self.assertIn("checked 9 file(s)", done.stdout)
         self.assertIn("0 broken", done.stdout)
         self.assertEqual(done.stderr, "")
 

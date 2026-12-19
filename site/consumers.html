@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Using the corpus: picking a fixture by shape and pinning it by digest</title>
-  <meta name="description" content="How another project consumes these nine account reads: point a test at a directory, select by the sidecar's shape list, pin by sha256, what D-03 and gate G5 still leave undecided, and the one fixture that is read back from the chain.">
+  <meta name="description" content="How another project consumes these account fixtures: point a test at a directory, select by the sidecar's shape list, pin by sha256, what D-03 and gate G5 still leave undecided, and the one fixture that is read back from the chain.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Using the corpus">
   <meta property="og:description" content="Select a fixture by shape, pin it by digest, and know what the corpus does not claim.">
@@ -35,7 +35,7 @@
     <header class="topbar">
       <a class="brand" href="index.html"><span class="brand-mark"></span>Corpus<span class="brand-sub">fixtures</span></a>
       <div class="topbar-right">
-        <span class="status-pill">Nine captures</span>
+        <span class="status-pill">15 fixtures</span>
         <span class="version-pill">Untagged</span>
         <button class="theme-toggle" type="button" aria-label="Switch to light theme">
           <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2" d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.4 4.4l2.1 2.1M17.5 17.5l2.1 2.1M19.6 4.4l-2.1 2.1M6.5 17.5l-2.1 2.1"/></svg>
@@ -128,7 +128,7 @@ for sidecar in sorted(CORPUS.glob("*/fixture.toml")):
           </div>
           <p>Select with <code>&lt;=</code> against the set, not equality: a fixture that is <code>multi_signer</code> is also <code>master_is_signer</code> and <code>not_sponsored</code>, and a test that demands the whole label set will find nothing when a capture is refreshed and one field moves.</p>
           <table>
-            <caption>The ten shapes a test is most likely to ask for, and how many of the nine carry each</caption>
+            <caption>The ten shapes a test is most likely to ask for, and how many fixtures carry each</caption>
             <thead>
               <tr>
                 <th scope="col">A rule that needs</th>
@@ -141,8 +141,8 @@ for sidecar in sorted(CORPUS.glob("*/fixture.toml")):
               <tr>
                 <td>the one-signer case</td>
                 <td><a href="shapes.html#single_signer">single_signer</a></td>
-                <td>4</td>
-                <td><a href="index.html#record-asset-heavy-exchange">asset-heavy-exchange</a>, <a href="index.html#record-default-plain">default-plain</a>, <a href="index.html#record-domain-and-inflation">domain-and-inflation</a>, <a href="index.html#record-whitespace-home-domain">whitespace-home-domain</a></td>
+                <td>10</td>
+                <td>Examples include <code>default-plain</code> and <code>testnet-plain</code>.</td>
               </tr>
               <tr>
                 <td>the multi-signer case</td>
@@ -159,14 +159,14 @@ for sidecar in sorted(CORPUS.glob("*/fixture.toml")):
               <tr>
                 <td>all thresholds at zero</td>
                 <td><a href="shapes.html#thresholds_zero">thresholds_zero</a></td>
-                <td>4</td>
-                <td>the four single-signer captures, which is the shape Horizon gives an account nobody has configured</td>
+                <td>10</td>
+                <td>All ten single-signer fixtures have zero thresholds.</td>
               </tr>
               <tr>
                 <td>a home domain, a blank one, and none</td>
                 <td><a href="shapes.html#has_home_domain">has_home_domain</a> / <a href="shapes.html#blank_home_domain">blank_home_domain</a> / <a href="shapes.html#no_home_domain">no_home_domain</a></td>
-                <td>3 / 1 / 5</td>
-                <td><code>stellarterm.com</code>, <code>lobstr.co</code>, <code>sl8.online</code>; one single space; five with the field absent</td>
+                <td>5 / 1 / 9</td>
+                <td>Five domains, one single space, and nine absent or null values.</td>
               </tr>
               <tr>
                 <td>an issuer flag</td>
@@ -183,14 +183,14 @@ for sidecar in sorted(CORPUS.glob("*/fixture.toml")):
               <tr>
                 <td>a big response body</td>
                 <td><a href="shapes.html#many_balances">many_balances</a></td>
-                <td>2</td>
-                <td>37 balances and 17; <a href="shapes.html#no_balances">no_balances</a> is uncovered, so the empty-array branch has no input</td>
+                <td>3</td>
+                <td>37, 17 and 10 balances; <a href="shapes.html#no_balances">no_balances</a> is uncovered, so the empty-array branch has no input</td>
               </tr>
               <tr>
                 <td>sponsored and sponsoring counts</td>
                 <td><a href="shapes.html#sponsored">sponsored</a> / <a href="shapes.html#sponsoring">sponsoring</a></td>
-                <td>1 / 5</td>
-                <td><a href="index.html#record-sponsored-trustlines">sponsored-trustlines</a> is the only account whose own entries are paid for by someone else</td>
+                <td>2 / 5</td>
+                <td>Both <code>sponsored-trustlines</code> and <code>testnet-sponsored</code> have sponsored entries.</td>
               </tr>
               <tr>
                 <td>an inflation destination</td>
@@ -200,7 +200,7 @@ for sidecar in sorted(CORPUS.glob("*/fixture.toml")):
               </tr>
             </tbody>
           </table>
-          <p class="small muted">Counts are the derived sets, recomputed from <code>account.json</code> by the same function <code>validate.py</code> uses, and <code>tests/test_site.py</code> fails the build if this table and the corpus disagree.</p>
+          <p class="small muted">Counts are the derived sets, recomputed from <code>account.json</code> by the same function <code>validate.py</code> uses, and <code>tests/test_site_claims.py</code> fails the build if this table and the corpus disagree.</p>
         </section>
 
         <section id="pinning">

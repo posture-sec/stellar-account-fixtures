@@ -21,9 +21,10 @@ permissions:
 
 jobs:
   checks:
-    name: ci / python
+    name: ${{ matrix.python-version == '3.11' && 'ci / python' || 'ci / python (3.12)' }}
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       # Matrix the test execution step across the two supported interpreters.
       # Corpus validation, lint, format and types run once on 3.11 as the
       # primary baseline to keep CI run times fast.
