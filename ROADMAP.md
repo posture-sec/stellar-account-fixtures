@@ -1,6 +1,6 @@
 # ROADMAP: Stellar account fixtures
 
-Last updated: 2026-12-19T17:40Z (merge upstream and retain all corpus fixes)
+Last updated: 2026-12-19T18:30Z (add contributor guides for roadmap, metrics, checks and labels)
 
 A corpus of public Stellar account reads, their provenance, and the validator that keeps
 the provenance honest. Nothing here is a claim about whether an account is well
@@ -36,9 +36,9 @@ empty gap list is gate G2.
 |---|---|---|---|---|
 | 0 | Ground truth | 6 | 6 | 100% |
 | 1 | Repository wrapper | 10 | 10 | 100% |
-| 2 | Coverage | 81 | 83 | 98% |
+| 2 | Coverage | 85 | 87 | 98% |
 | 3 | Consumer contract | 9 | 10 | 90% |
-| **All phases** | **Readiness total** | **106** | **109** | **97%** |
+| **All phases** | **Readiness total** | **110** | **113** | **97%** |
 | Gates | G1 to G5 | 3 | 5 | 60% |
 <!-- PROGRESS:END -->
 
@@ -211,6 +211,10 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 - [x] **2.81** Pin relative `validate.py --root` from a foreign working directory (#178) with an absolute script path and exact success output.
 - [x] **2.82** Make stale roadmap checks print only the actionable stderr line while preserving exit 1; current checks remain silent (#181).
 - [x] **2.83** Compare fixture ids against the actual directory name without parsing diagnostic labels (#188); preserve kebab-case refusal and problem order.
+- [x] **2.84** Document the roadmap progress tooling in `docs/roadmap-progress.md`, covering the marker contract, task and gate parsing, regeneration, `--check` exit codes and the expected diff. S. Deps: none. Done when: the guide exists, `CONTRIBUTING.md` links to it, and the progress table is regenerated. **Issue:** #123. (done 2026-12-19 18:30: added `docs/roadmap-progress.md` and linked it from `CONTRIBUTING.md`.)
+- [x] **2.85** Document the README metrics sync and its markers in `docs/metrics-sync.md`, covering the four marker pairs, the generated indicators, the badge JSON endpoints and `--check` troubleshooting. S. Deps: none. Done when: the guide exists, `CONTRIBUTING.md` links to it, and `python3 scripts/sync_readme.py --check` passes. **Issue:** #124. (done 2026-12-19 18:30: added `docs/metrics-sync.md` and linked it from `CONTRIBUTING.md`.)
+- [x] **2.86** Align the local checks block in `CONTRIBUTING.md` with `ci.yml` and `roadmap-check.yml`, add `python3 scripts/sync_readme.py --check`, and document each gate in `docs/contributing-checks.md`. S. Deps: none. Done when: the checks block includes the sync check, the guide maps every command to its CI step, and the documentation link count test is updated. **Issue:** #125. (done 2026-12-19 18:30: added `docs/contributing-checks.md`, added the sync check to `CONTRIBUTING.md` and updated `tests/test_docs_link_check.py`.)
+- [x] **2.87** Publish the label and tier guide in `docs/labels.md`, covering allowed type, area, complexity and program labels, path ownership and banned labels. S. Deps: none. Done when: the guide agrees with the issue forms and `CONTRIBUTING.md`, and `CONTRIBUTING.md` links to it. **Issue:** #128. (done 2026-12-19 18:30: added `docs/labels.md` and linked it from `CONTRIBUTING.md`.)
 
 ### Phase 3: Consumer contract
 
@@ -240,6 +244,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 ## 7. Changelog
 
 | When | What | Tasks |
+| 2026-12-19T18:30Z | Tasks 2.84 to 2.87 (closing #123, #124, #125, #128): add `docs/roadmap-progress.md`, `docs/metrics-sync.md`, `docs/contributing-checks.md` and `docs/labels.md`, link them from `CONTRIBUTING.md`, add `python3 scripts/sync_readme.py --check` to the local checks block, and update the docs link count test. | 2.84, 2.85, 2.86, 2.87 |
 | 2026-12-17 16:40 | Tasks 2.57 to 2.60 (closing #221, #222, #223, #224): pin `READINESS_MAX`, `SUM_ROW`, `Count` and `Count.row` boundary behaviour in `scripts/roadmap_progress.py` with focused unit tests, and regenerate README metrics and badge data. | 2.57, 2.58, 2.59, 2.60 |
 | 2026-12-17 01:16 | Task 2.56 (closing #211): `scripts/roadmap_progress.py` refuses a path that is a directory or does not exist with one stderr line naming the path and exit 2, following the convention `validate.py` already uses, instead of letting an `IsADirectoryError` or `FileNotFoundError` traceback escape. The default path and the exit 1 stale-table path are unchanged. `tests/test_roadmap_progress_bad_path.py` drives both cases as subprocesses. README metrics and badge data were regenerated for the added cases. | 2.56 |
 | 2026-12-16 19:06 | Tasks 2.52 to 2.55 (closing #263, #265, #266, #270): pin `toml_escape`, `capture`, `capture.main` and `manifest.main` boundaries in focused tests. | 2.52, 2.53, 2.54, 2.55 |

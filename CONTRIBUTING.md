@@ -11,7 +11,8 @@ The captures, `validate.py`, `tools/capture.py`, and the two unittest suites des
 3.11.16 and 3.12.3, and both suites are green in this repository's own CI on a 3.11 runner.
 The generated Status table in [`README.md`](README.md#status) records the current test
 count; run `python3 scripts/sync_readme.py` after changing tests rather than editing a
-number by hand. `main` refuses a direct push and both checks are
+number by hand. See [`docs/metrics-sync.md`](docs/metrics-sync.md) for the marker contract,
+badge outputs and `--check` troubleshooting. `main` refuses a direct push and both checks are
 required status checks, so a pull request that skips `ROADMAP.md` fails at the gate rather
 than at review. No tag, no release, nothing to install. An OSSF Scorecard run on `main`
 published on 2026-11-03 scores the repository 5.2 overall, with Branch-Protection at 4 rather
@@ -54,7 +55,9 @@ non-zero and says why in one line.
    `README.md` for the gap list and the fixture table, this file for a rule.
 8. Update `ROADMAP.md` in the same pull request: the task box, a changelog row with the UTC
    time from `date -u` at the moment of writing, then `python3 scripts/roadmap_progress.py`,
-   then the `Last updated` line. A task is not done until this file is current.
+   then the `Last updated` line. A task is not done until this file is current. See
+   [`docs/roadmap-progress.md`](docs/roadmap-progress.md) for the parser rules, `--check` exit
+   codes and the expected diff.
 9. One pull request per task, or per one tightly related group.
 
 ## Checks
@@ -67,13 +70,15 @@ ruff check . && ruff format --check .
 mypy
 scripts/check_roadmap_touched.sh origin/main
 python3 scripts/roadmap_progress.py --check ROADMAP.md
+python3 scripts/sync_readme.py --check
 ```
 
 `ruff` and `mypy` are pinned in `requirements-dev.txt`, the file CI installs from, so a local
 run and a hosted run use the same two versions. `mypy` reads its target list from
 `pyproject.toml`; four files are type-checked, including both test suites. For each workflow
 step in `.github/workflows/ci.yml` and its local equivalent, see
-[`docs/ci-pipeline.md`](docs/ci-pipeline.md).
+[`docs/ci-pipeline.md`](docs/ci-pipeline.md). For what every command in this block checks
+and which CI job enforces it, see [`docs/contributing-checks.md`](docs/contributing-checks.md).
 
 ## When a shape is missing
 
@@ -136,7 +141,9 @@ the rows behind it, and nobody closes one with a diff. Every issue carries a `ty
 `complexity:` label plus the `area:` it touches, which are `fixtures`, `schema`, `tools` or
 `consumers`, and the tiers are `trivial` (under a couple of hours), `medium` (about half a day) and
 `high` (one day or more). `Stellar Wave` marks the work shaped for someone outside this
-organization; it says something about the shape of the task, not about a reward.
+organization; it says something about the shape of the task, not about a reward. See
+[`docs/labels.md`](docs/labels.md) for every allowed label, the path ownership of each
+`area:` label, the complexity point tiers and the labels that are banned.
 
 Issue #29 is exempt from all of this. Its body is written by
 `posture-sec/stellar-posture-watch`'s renderer against a live read of this repository's own policy
