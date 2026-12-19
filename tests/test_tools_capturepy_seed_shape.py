@@ -32,8 +32,8 @@ class SeedShapeTest(unittest.TestCase):
             with self.subTest(sample=sample):
                 self.assertIsNone(capture.SEED_SHAPE.search(sample))
 
-    def test_longer_run_still_matches_as_substring(self) -> None:
-        self.assertIsNotNone(capture.SEED_SHAPE.search(b"S" + b"A" * 56))
+    def test_longer_run_is_not_a_bounded_seed(self) -> None:
+        self.assertIsNone(capture.SEED_SHAPE.search(b"S" + b"A" * 56))
 
     def test_search_finds_a_seed_inside_a_json_body(self) -> None:
         body = b'{"data": {"key": "' + SEED + b'"}}'

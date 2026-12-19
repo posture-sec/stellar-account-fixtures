@@ -28,6 +28,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
+from validate import SEED_SHAPE as VALIDATOR_SEED_SHAPE  # noqa: E402
 from validate import is_valid_account_id, scenario_error, shapes_of  # noqa: E402
 
 ENDPOINTS = {
@@ -45,7 +46,7 @@ ROOT_CAP = 128_000
 REQUEST_TIMEOUT = 15
 # A secret seed is the same shape as an account id with a different version
 # byte. Catching it here is cheaper than explaining it later.
-SEED_SHAPE = re.compile(rb"S[A-Z2-7]{55}")
+SEED_SHAPE = re.compile(VALIDATOR_SEED_SHAPE.pattern.encode("ascii"))
 ACCOUNT_SHAPE = re.compile(r"^G[A-Z2-7]{55}$")
 ID_SHAPE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
@@ -115,6 +116,11 @@ def verify_network(endpoint: str, expected: str) -> str:
         value = root.get(key)
         if value:
             return str(value)
+    print(
+        "capture warning: server reports no coreversion or horizon_version; "
+        "recording horizon_version='unknown'",
+        file=sys.stderr,
+    )
     return "unknown"
 
 

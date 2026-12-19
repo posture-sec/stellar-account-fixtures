@@ -129,7 +129,8 @@ def generate_accounts_table() -> str:
         "|---|---|",
     ]
     for f_id, sc in rows:
-        lines.append(f"| `{f_id}` | {sc} |")
+        escaped = sc.replace("\\", "\\\\").replace("|", r"\|")
+        lines.append(f"| `{f_id}` | {escaped} |")
     lines.append(ACCOUNTS_END)
     return "\n".join(lines)
 

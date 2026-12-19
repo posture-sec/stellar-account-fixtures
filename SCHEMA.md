@@ -77,7 +77,7 @@ schema does not define is a key no consumer will read.
 | `source_url` | required | forbidden | The exact URL that was read. |
 | `captured_at` | required | forbidden | `YYYY-MM-DDTHH:MM:SSZ`, UTC, not in the future. |
 | `ledger` | required | forbidden | `last_modified_ledger` of the resource, positive. |
-| `horizon_version` | required | forbidden | Version string from the endpoint that served it. |
+| `horizon_version` | required | forbidden | Version string from the endpoint that served it; `unknown` means neither `coreversion` nor `horizon_version` was reported. The capture tool warns on stderr and still writes the fixture. |
 | `sha256` | required | forbidden | SHA-256 of `account.json` as it sits on disk. |
 
 `synthetic` exists for shapes that cannot be captured, and the split is strict: a

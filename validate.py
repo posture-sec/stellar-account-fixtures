@@ -296,13 +296,13 @@ def seed_findings(text: str, label: str) -> list[str]:
     return found
 
 
-def check_common(corpus: Corpus, where: str, data: dict, raw: bytes) -> None:
+def check_common(corpus: Corpus, where: str, data: dict, raw: bytes, directory_name: str) -> None:
     for finding in seed_findings(raw.decode("utf-8", "replace"), "sidecar"):
         corpus.error(where, finding)
     fixture_id = data.get("id")
     if not isinstance(fixture_id, str) or not ID_SHAPE.match(fixture_id):
         corpus.error(where, f"id {fixture_id!r} is not kebab-case")
-    if fixture_id != Path(where.split(":")[0]).name:
+    if fixture_id != directory_name:
         corpus.error(where, f"id {fixture_id!r} does not match its directory name")
     scenario = data.get("scenario")
     problem = scenario_error(scenario)
@@ -420,7 +420,7 @@ def validate_fixture(corpus: Corpus, directory: Path, seen_ids: dict[str, str]) 
     if data is None:
         report_unreadable()
         return
-    check_common(corpus, where, data, manifest_path.read_bytes())
+    check_common(corpus, where, data, manifest_path.read_bytes(), name)
     network = data.get("network")
     if isinstance(network, str):
         corpus.networks.add(network)
