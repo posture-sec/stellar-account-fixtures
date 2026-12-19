@@ -56,7 +56,11 @@ class BuildManifestTest(unittest.TestCase):
             records = manifest.build_manifest(root)
         self.assertEqual(records[0]["sha256"], hashlib.sha256(account).hexdigest())
 
-    def test_incomplete_or_non_directory_entries_are_ignored(self) -> None:
+    def test_build_manifest_still_leaves_out_incomplete_and_non_directory_entries(self) -> None:
+        # build_manifest returns only complete records. That an incomplete directory is
+        # reported rather than left out silently is find_incomplete's job (issue #202,
+        # tests/test_manifest_incomplete.py); this test used to be named
+        # ..._are_ignored and also stood for "ignored without a word", which no longer holds.
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             write_fixture(root, "good", fixture_id="good")
