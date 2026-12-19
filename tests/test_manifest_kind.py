@@ -35,10 +35,7 @@ class ManifestKindTest(unittest.TestCase):
             synthetic.mkdir()
             (synthetic / "account.json").write_bytes(b"{}\n")
             (synthetic / "fixture.toml").write_text(
-                'id = "synthetic-one"\n'
-                'kind = "synthetic"\n'
-                'account_id = "G"\n'
-                'network = "public"\n',
+                'id = "synthetic-one"\nkind = "synthetic"\naccount_id = "G"\nnetwork = "public"\n',
                 encoding="utf-8",
             )
 
