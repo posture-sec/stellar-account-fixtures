@@ -1,6 +1,6 @@
 # ROADMAP: Stellar account fixtures
 
-Last updated: 2026-12-18T23:59Z (PR #291: tasks 2.77 to 2.80)
+Last updated: 2026-12-19T15:03Z (tasks 2.81 to 2.83 and 3.6)
 
 A corpus of public Stellar account reads, their provenance, and the validator that keeps
 the provenance honest. Nothing here is a claim about whether an account is well
@@ -36,9 +36,9 @@ empty gap list is gate G2.
 |---|---|---|---|---|
 | 0 | Ground truth | 6 | 6 | 100% |
 | 1 | Repository wrapper | 10 | 10 | 100% |
-| 2 | Coverage | 78 | 80 | 98% |
-| 3 | Consumer contract | 4 | 5 | 80% |
-| **All phases** | **Readiness total** | **98** | **101** | **97%** |
+| 2 | Coverage | 81 | 83 | 98% |
+| 3 | Consumer contract | 5 | 6 | 83% |
+| **All phases** | **Readiness total** | **102** | **105** | **97%** |
 | Gates | G1 to G5 | 3 | 5 | 60% |
 <!-- PROGRESS:END -->
 
@@ -207,6 +207,9 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 - [x] **2.78** Check the hand-written `README.md` layout tree against `fixtures/` and `corpus/` on disk in `tests/test_readme_fixture_tree.py`. S. Deps: 3.5. Done when: the test compares the fenced tree block with disk, prints both trees on mismatch, catches hand-added phantom fixtures and missing entries, and the shipped README passes. **Issue:** #203. (done 2026-12-18 06:27: updated `README.md` tree block to resolve drift of four missing fixtures, `fixtures/README.md`, and twelve corpus files, and added `tests/test_readme_fixture_tree.py`.)
 - [x] **2.79** Document and pin the `scenario_error` check across `capture()` and direct `sidecar()` callers in `tools/capture.py`. S. Deps: 2.15. Done when: either the duplicate check is removed or both calls stay with comments explaining why `sidecar()` guards direct callers while `capture()` refuses before any network request, with tests pinning direct `sidecar()` refusals and unchanged messages. **Issue:** #205. (done 2026-12-18 06:27: kept both calls because `tests/test_tools_capturepy_sidecar.py` invokes `sidecar()` directly and asserts scenario refusal; documented the split in `tools/capture.py` and expanded `tests/test_tools_capturepy_sidecar.py` to pin exact refusal messages for length, control characters and numeric counts.)
 - [x] **2.80** Extract the inline 15-second capture timeout in `tools/capture.py` into a named `REQUEST_TIMEOUT` constant, document it as fixed in `README.md`, and pin it in `tests/test_capture_timeout.py`. S. Deps: 2.37. Done when: `REQUEST_TIMEOUT = 15` sits beside `ACCOUNT_CAP` and `ROOT_CAP` with a one-line comment, `fetch()` passes it to `OPENER.open`, `README.md` documents the fixed timeout, and `tests/test_capture_timeout.py` pins it without changing retry count or backoff. **Issue:** #206. (done 2026-12-18 06:27: extracted `REQUEST_TIMEOUT = 15` in `tools/capture.py`, documented it in `README.md`, and added `tests/test_capture_timeout.py`.)
+- [x] **2.81** Audit site badges, coverage counts, fixture cells and gaps against account bytes in `tests/test_site_claims.py` (#130).
+- [x] **2.82** Keep the Python 3.11 required check distinct from the parallel 3.12 test job and publish `docs/python-support.md` (#132).
+- [x] **2.83** Run local checks in order with executable `scripts/check_all.sh`, stopping on the first failure (#133).
 
 ### Phase 3: Consumer contract
 
@@ -215,6 +218,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 - [ ] **3.3** Airlock's Stellar-side detectors use at least one fixture from here. S. Deps: 3.1. Done when: G5 is ticked with the two repository names. **Issue:** #19.
 - [x] **3.4** This corpus reads one of its own captures back from the chain through the sibling action: `.posture/gauge.toml` declares the account behind `fixtures/testnet-multisig` as the capture describes it, and `.github/workflows/posture-watch.yml` runs that declaration on a schedule by `uses: posture-sec/stellar-posture-watch@<sha>`. S. Deps: none. Done when: the workflow has run on a runner from `main`, the tracking issue it maintains is named here with its label and the ledger it read, and the action's own roadmap can say a repository other than its own consumes it. **Issue:** #27. (done 2026-11-05 08:11: three dispatches of `posture-watch.yml` from `main` at `71dfffc`, whose logs are in section 7's row, opened issue #29 with the label `fixture-drift` at ledger 5568533 and left it alone on the run after that, and the action's own roadmap now names this repository as its second consumer.)
 - [x] **3.5** Generate the README uncovered-shape list from the `SCHEMA.md` Section 5 vocabulary and the union of fixture sidecar shapes. S. Deps: 0.4. Done when: `scripts/sync_readme.py` renders the marked list, `--check` detects drift, and `tests/test_readme_gap_list.py` verifies derivation and check-mode enforcement. **Issue:** #103. (done 2026-11-24: generated the README shape-gap block from schema labels and fixture sidecars, and added derivation and stale-check tests.)
+- [x] **3.6** Define permanent fixture IDs, refreshes, schema migration and release notes in `docs/versioning.md` (#129).
 
 ## 6. Decision log
 
@@ -230,6 +234,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 ## 7. Changelog
 
 | When | What | Tasks |
+| 2026-12-19 15:03 | Documented corpus versioning and Python support, distinguished matrix jobs, added a pre-push script and checked site coverage against all 15 fixtures. Updated the grid and consumer counts for six missing fixtures. | 2.81, 2.82, 2.83, 3.6 |
 | 2026-12-17 16:40 | Tasks 2.57 to 2.60 (closing #221, #222, #223, #224): pin `READINESS_MAX`, `SUM_ROW`, `Count` and `Count.row` boundary behaviour in `scripts/roadmap_progress.py` with focused unit tests, and regenerate README metrics and badge data. | 2.57, 2.58, 2.59, 2.60 |
 | 2026-12-17 01:16 | Task 2.56 (closing #211): `scripts/roadmap_progress.py` refuses a path that is a directory or does not exist with one stderr line naming the path and exit 2, following the convention `validate.py` already uses, instead of letting an `IsADirectoryError` or `FileNotFoundError` traceback escape. The default path and the exit 1 stale-table path are unchanged. `tests/test_roadmap_progress_bad_path.py` drives both cases as subprocesses. README metrics and badge data were regenerated for the added cases. | 2.56 |
 | 2026-12-16 19:06 | Tasks 2.52 to 2.55 (closing #263, #265, #266, #270): pin `toml_escape`, `capture`, `capture.main` and `manifest.main` boundaries in focused tests. | 2.52, 2.53, 2.54, 2.55 |

@@ -59,19 +59,24 @@ non-zero and says why in one line.
 
 ## Checks
 
+Before pushing, run `scripts/check_all.sh` with the development tools installed.
+See [Python support](docs/python-support.md) for setup and CI coverage.
+
 ```bash
 python3 validate.py
 python3 -m unittest test_validate
 python3 -m unittest discover -s tests -t tests
 ruff check . && ruff format --check .
 mypy
+mypy validate.py tools/capture.py scripts/roadmap_progress.py scripts/sync_readme.py
 scripts/check_roadmap_touched.sh origin/main
 python3 scripts/roadmap_progress.py --check ROADMAP.md
+python3 scripts/sync_readme.py --check
 ```
 
 `ruff` and `mypy` are pinned in `requirements-dev.txt`, the file CI installs from, so a local
 run and a hosted run use the same two versions. `mypy` reads its target list from
-`pyproject.toml`; four files are type-checked, including both test suites. For each workflow
+`pyproject.toml`. The second invocation also checks the progress and README scripts. For each workflow
 step in `.github/workflows/ci.yml` and its local equivalent, see
 [`docs/ci-pipeline.md`](docs/ci-pipeline.md).
 

@@ -12,39 +12,10 @@ import re
 import unittest
 from pathlib import Path
 
+from validate import ALL_SHAPES as CANONICAL_SHAPES
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = REPO_ROOT / "SCHEMA.md"
-
-# The exhaustive vocabulary of 24 labels that shapes_of in validate.py can derive
-# from Stellar account objects.
-CANONICAL_SHAPES: frozenset[str] = frozenset(
-    {
-        "no_signers",
-        "single_signer",
-        "multi_signer",
-        "master_is_signer",
-        "master_absent",
-        "thresholds_zero",
-        "thresholds_nonzero",
-        "auth_required",
-        "auth_revocable",
-        "auth_immutable",
-        "auth_clawback_enabled",
-        "no_home_domain",
-        "blank_home_domain",
-        "has_home_domain",
-        "has_inflation",
-        "no_inflation",
-        "has_data",
-        "no_data",
-        "sponsored",
-        "not_sponsored",
-        "sponsoring",
-        "not_sponsoring",
-        "no_balances",
-        "many_balances",
-    }
-)
 
 
 def extract_schema_table_labels(schema_text: str) -> set[str]:

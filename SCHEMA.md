@@ -275,6 +275,8 @@ failure, the same as editing `account.json` without updating its fixture sidecar
 
 ## 7. Versioning
 
+See [Corpus versioning](docs/versioning.md) for fixture IDs, updates, migration and release notes.
+
 `schema_version` is 1. A key is added by adding it here, making `validate.py` accept it,
 and shipping fixtures that use it. A key is renamed, a shape label changes meaning, or
 `account.json` stops being verbatim bytes: that is version 2, and the validator has to

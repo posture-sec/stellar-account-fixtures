@@ -171,6 +171,38 @@ def scenario_error(scenario: object) -> str | None:
     return None
 
 
+# The exhaustive vocabulary of 24 labels that shapes_of in validate.py can derive
+# from Stellar account objects.
+ALL_SHAPES: frozenset[str] = frozenset(
+    {
+        "no_signers",
+        "single_signer",
+        "multi_signer",
+        "master_is_signer",
+        "master_absent",
+        "thresholds_zero",
+        "thresholds_nonzero",
+        "auth_required",
+        "auth_revocable",
+        "auth_immutable",
+        "auth_clawback_enabled",
+        "no_home_domain",
+        "blank_home_domain",
+        "has_home_domain",
+        "has_inflation",
+        "no_inflation",
+        "has_data",
+        "no_data",
+        "sponsored",
+        "not_sponsored",
+        "sponsoring",
+        "not_sponsoring",
+        "no_balances",
+        "many_balances",
+    }
+)
+
+
 def shapes_of(account: dict) -> set[str]:
     """Vocabulary the sidecar declares and this validator re-derives from bytes."""
     account_id = account.get("account_id")
