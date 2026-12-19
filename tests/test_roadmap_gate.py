@@ -171,13 +171,13 @@ class ProgressTable(Scratch):
         self.assertEqual(text.count(START), 1)
         self.assertEqual(text.count(END), 1)
 
-    def test_check_on_an_empty_table_prints_the_one_that_is_right(self) -> None:
+    def test_check_on_an_empty_table_prints_only_actionable_stderr(self) -> None:
         path = self.roadmap()
         done = self.run_progress("--check", str(path))
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
         self.assertIn("disagrees with its own task lines", done.stderr)
         self.assertIn("run scripts/roadmap_progress.py without --check", done.stderr)
-        self.assertIn("| 0 | Ground work | 1 | 2 | 50% |", done.stdout)
+        self.assertEqual(done.stdout, "")
 
     def test_half_done_marker_counts_as_unfinished(self) -> None:
         path = self.roadmap(phases=(("### Phase 0: Ground work", ("- [~] **0.1** Half landed.",)),))

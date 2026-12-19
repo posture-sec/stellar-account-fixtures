@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -41,7 +42,13 @@ class ManifestTest(unittest.TestCase):
             self.assertIn("id", r)
             self.assertIn("account_id", r)
             self.assertIn("network", r)
-            self.assertIn("ledger", r)
+            with open(FIXTURES_DIR / str(r["id"]) / "fixture.toml", "rb") as sidecar:
+                metadata = tomllib.load(sidecar)
+            if metadata["kind"] == "synthetic":
+                self.assertNotIn("ledger", r)
+            else:
+                self.assertEqual(r["ledger"], metadata["ledger"])
+                self.assertIsInstance(r["ledger"], int)
             self.assertIn("sha256", r)
             self.assertTrue(str(r["account_id"]).startswith("G"))
             self.assertEqual(len(str(r["sha256"])), 64)

@@ -278,7 +278,9 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--account", required=True)
     parser.add_argument("--id", required=True, dest="fixture_id")
     parser.add_argument("--scenario", required=True)
-    parser.add_argument("--root", default=".", type=Path)
+    parser.add_argument(
+        "--root", default=REPO_ROOT, type=Path, help="Corpus root (default: %(default)s)"
+    )
     parser.add_argument("--update", action="store_true")
     args = parser.parse_args(argv)
     try:

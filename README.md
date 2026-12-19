@@ -109,7 +109,7 @@ seed-shaped string (`S...`) is refused by both the capture tool and the validato
 | Indicator | Value | Source |
 |---|---|---|
 | Verified Captures | **15 accounts** (12 Mainnet, 3 Test) | `fixtures/` |
-| Test Suite | **668 passing** | `python -m unittest` |
+| Test Suite | **673 passing** | `python -m unittest` |
 | Integrity Assurance | **SHA-256 sidecars verified** | `validate.py` |
 | Safety Invariant | **Zero secret keys (`S...`)** | Validator enforced |
 <!-- METRICS:END -->
@@ -186,7 +186,7 @@ whose `network_passphrase` is not the one that network should have, refuses a re
 that describes a different account, and refuses to write anything containing a
 seed-shaped string. Each Horizon request uses a fixed 15-second timeout (`REQUEST_TIMEOUT`
 in `tools/capture.py`) across up to three attempts. `--root` selects the checkout to write
-into and defaults to the current directory. Existing fixtures are not overwritten without
+into and defaults to the repository root regardless of the working directory. Existing fixtures are not overwritten without
 `--update`; add it only when intentionally replacing a capture:
 
 ```

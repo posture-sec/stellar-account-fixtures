@@ -3,7 +3,8 @@
 
 Prints one JSON object per line with id, account_id, network, ledger and sha256, sorted by id,
 allowing consumer test suites (such as Gauge) to pin the corpus by cryptographic content rather
-than repository commit hash.
+than repository commit hash. Synthetic records omit ledger because they were never captured;
+captured records retain their integer ledger unchanged.
 """
 
 from __future__ import annotations
@@ -38,9 +39,10 @@ def build_manifest(fixtures_dir: Path | None = None) -> list[dict[str, object]]:
                 "id": str(data.get("id", fixture_dir.name)),
                 "account_id": str(data.get("account_id", "")),
                 "network": str(data.get("network", "")),
-                "ledger": data.get("ledger"),
                 "sha256": digest,
             }
+            if data.get("kind") != "synthetic":
+                record["ledger"] = data.get("ledger")
             records.append(record)
 
     records.sort(key=lambda r: str(r["id"]))
