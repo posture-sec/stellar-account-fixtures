@@ -1,6 +1,6 @@
 # ROADMAP: Stellar account fixtures
 
-Last updated: 2026-12-18T23:59Z (PR #291: tasks 2.77 to 2.80)
+Last updated: 2026-12-19T14:50Z (tasks 3.6 to 3.8: #183, #184, #185)
 
 A corpus of public Stellar account reads, their provenance, and the validator that keeps
 the provenance honest. Nothing here is a claim about whether an account is well
@@ -37,8 +37,8 @@ empty gap list is gate G2.
 | 0 | Ground truth | 6 | 6 | 100% |
 | 1 | Repository wrapper | 10 | 10 | 100% |
 | 2 | Coverage | 78 | 80 | 98% |
-| 3 | Consumer contract | 4 | 5 | 80% |
-| **All phases** | **Readiness total** | **98** | **101** | **97%** |
+| 3 | Consumer contract | 7 | 8 | 88% |
+| **All phases** | **Readiness total** | **101** | **104** | **97%** |
 | Gates | G1 to G5 | 3 | 5 | 60% |
 <!-- PROGRESS:END -->
 
@@ -215,6 +215,9 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 - [ ] **3.3** Airlock's Stellar-side detectors use at least one fixture from here. S. Deps: 3.1. Done when: G5 is ticked with the two repository names. **Issue:** #19.
 - [x] **3.4** This corpus reads one of its own captures back from the chain through the sibling action: `.posture/gauge.toml` declares the account behind `fixtures/testnet-multisig` as the capture describes it, and `.github/workflows/posture-watch.yml` runs that declaration on a schedule by `uses: posture-sec/stellar-posture-watch@<sha>`. S. Deps: none. Done when: the workflow has run on a runner from `main`, the tracking issue it maintains is named here with its label and the ledger it read, and the action's own roadmap can say a repository other than its own consumes it. **Issue:** #27. (done 2026-11-05 08:11: three dispatches of `posture-watch.yml` from `main` at `71dfffc`, whose logs are in section 7's row, opened issue #29 with the label `fixture-drift` at ledger 5568533 and left it alone on the run after that, and the action's own roadmap now names this repository as its second consumer.)
 - [x] **3.5** Generate the README uncovered-shape list from the `SCHEMA.md` Section 5 vocabulary and the union of fixture sidecar shapes. S. Deps: 0.4. Done when: `scripts/sync_readme.py` renders the marked list, `--check` detects drift, and `tests/test_readme_gap_list.py` verifies derivation and check-mode enforcement. **Issue:** #103. (done 2026-11-24: generated the README shape-gap block from schema labels and fixture sidecars, and added derivation and stale-check tests.)
+- [x] **3.6** Add each fixture sidecar's `kind` to the manifest record so a consumer can tell a captured read from a synthetic one, with missing values left as the empty string. S. Deps: 3.1. Done when: every manifest record carries `kind`, the module docstring lists it, and `tests/test_manifest_kind.py` pins both kinds. **Issue:** #183. (done 2026-12-19 14:50: `tools/manifest.py` records `kind` from the sidecar, defaults missing keys to the empty string, and `tests/test_manifest_kind.py` pins captured and synthetic records.)
+- [x] **3.7** Compute each manifest record's `sha256` from `account.json` bytes instead of copying the sidecar value, and fail when the sidecar contradicts the bytes. S. Deps: 3.1. Done when: the hash comes from the file bytes, a mismatch prints on stderr and exits non-zero, and `tests/test_manifest_hash.py` pins a tampered copy. **Issue:** #184. (done 2026-12-19 14:50: `tools/manifest.py` hashes `account.json` directly and refuses a sidecar mismatch with an error on stderr and exit code 1; `tests/test_manifest_hash.py` pins the failure.)
+- [x] **3.8** Remove the hardcoded network split fallback in `scripts/sync_readme.py` so a missing `fixtures/` directory measures as `(0, 0)` instead of `(8, 1)`. S. Deps: 2.12. Done when: a missing directory yields `(0, 0)` with the docstring saying so, `--check` still exits 0 on the real corpus, and `tests/test_readme_network_split.py` covers the missing-directory case. **Issue:** #185. (done 2026-12-19 14:50: `count_networks` returns `(0, 0)` when `fixtures/` is absent, the README still checks clean, and `tests/test_readme_network_split.py` pins the missing-directory case.)
 
 ## 6. Decision log
 
@@ -230,6 +233,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 ## 7. Changelog
 
 | When | What | Tasks |
+| 2026-12-19 14:50 | Tasks 3.6 to 3.8 (closing #183, #184, #185): manifest records include `kind`, manifest hashes `account.json` bytes and fails on a sidecar mismatch, and the README network split falls back to `(0, 0)` when `fixtures/` is missing. | 3.6, 3.7, 3.8 |
 | 2026-12-17 16:40 | Tasks 2.57 to 2.60 (closing #221, #222, #223, #224): pin `READINESS_MAX`, `SUM_ROW`, `Count` and `Count.row` boundary behaviour in `scripts/roadmap_progress.py` with focused unit tests, and regenerate README metrics and badge data. | 2.57, 2.58, 2.59, 2.60 |
 | 2026-12-17 01:16 | Task 2.56 (closing #211): `scripts/roadmap_progress.py` refuses a path that is a directory or does not exist with one stderr line naming the path and exit 2, following the convention `validate.py` already uses, instead of letting an `IsADirectoryError` or `FileNotFoundError` traceback escape. The default path and the exit 1 stale-table path are unchanged. `tests/test_roadmap_progress_bad_path.py` drives both cases as subprocesses. README metrics and badge data were regenerated for the added cases. | 2.56 |
 | 2026-12-16 19:06 | Tasks 2.52 to 2.55 (closing #263, #265, #266, #270): pin `toml_escape`, `capture`, `capture.main` and `manifest.main` boundaries in focused tests. | 2.52, 2.53, 2.54, 2.55 |
