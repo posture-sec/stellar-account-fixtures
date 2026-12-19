@@ -174,7 +174,6 @@ def main(argv: list[str]) -> int:
         return 0
     if replace_block(text, body) == text:
         return 0
-    print(body)
     print(
         f"roadmap_progress: {path} disagrees with its own task lines; "
         "run scripts/roadmap_progress.py without --check",

@@ -95,7 +95,7 @@ fixture sidecars; do not edit the list by hand. Close a gap in this order:
 4. Run `python3 scripts/sync_readme.py` to regenerate the README, tick the roadmap task,
    and record the date and evidence in the changelog row.
 
-`--root` selects the checkout to write into and defaults to the current directory. Use
+`--root` selects the checkout to write into and defaults to the repository root regardless of the working directory. Use
 `--update` only when intentionally replacing an existing fixture. A re-capture at a later
 ledger is a new fact about the same account, so the changelog row has to say which ledger it
 replaced:

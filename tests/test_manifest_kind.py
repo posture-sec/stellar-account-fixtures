@@ -56,7 +56,6 @@ class ManifestKindTest(unittest.TestCase):
                     "id": "synthetic-one",
                     "account_id": "G",
                     "network": "public",
-                    "ledger": None,
                     "kind": "synthetic",
                     "sha256": hashlib.sha256(b"{}\n").hexdigest(),
                 },
