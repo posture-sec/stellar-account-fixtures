@@ -1,6 +1,6 @@
 # ROADMAP: Stellar account fixtures
 
-Last updated: 2026-12-19T18:27Z (task 3.13)
+Last updated: 2026-12-20T00:03Z (task 2.85)
 
 
 
@@ -38,9 +38,9 @@ empty gap list is gate G2.
 |---|---|---|---|---|
 | 0 | Ground truth | 6 | 6 | 100% |
 | 1 | Repository wrapper | 10 | 10 | 100% |
-| 2 | Coverage | 82 | 84 | 98% |
+| 2 | Coverage | 83 | 85 | 98% |
 | 3 | Consumer contract | 15 | 16 | 94% |
-| **All phases** | **Readiness total** | **113** | **116** | **97%** |
+| **All phases** | **Readiness total** | **114** | **117** | **97%** |
 | Gates | G1 to G5 | 3 | 5 | 60% |
 <!-- PROGRESS:END -->
 
@@ -214,6 +214,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 - [x] **2.82** Make stale roadmap checks print only the actionable stderr line while preserving exit 1; current checks remain silent (#181).
 - [x] **2.83** Compare fixture ids against the actual directory name without parsing diagnostic labels (#188); preserve kebab-case refusal and problem order.
 - [x] **2.84** Refuse a subdirectory inside a fixture in `validate_fixture`, naming it as `fixtures/<name>: unexpected directory: <dir>`. S. Deps: none. Done when: a subdirectory inside a fixture produces one problem naming it, `python3 validate.py` still exits 0 on the shipped corpus, and `tests/test_validate_nested_directory_refused.py` builds a fixture with a nested directory and fails before the change. **Issue:** #199. (done 2026-12-19 14:44: `validate_fixture` now reports every directory entry as `unexpected directory: <name>`, one problem each, in name order, without entering it, so a symlink to a directory is reported and not followed. `SCHEMA.md` section 1 says so. `tests/test_validate_nested_directory.py` pinned the opposite, that a nested directory is invisible; its two tests that asserted the blind spot now assert the new problem, on the reason that the schema allows exactly two files and a copied tree is the shape a careless `cp -r` leaves, and its two tests about a real extra file and a missing file are unchanged. The new suite pins the message, one problem per directory, nothing said about what is inside, a directory named like a required file not standing in for it, the symlink and loop cases, and the shipped corpus still clean; six of its eight cases fail on the old code.)
+- [x] **2.85** Refuse a fixture sidecar that starts with a UTF-8 byte order mark with one problem that names it, instead of tomllib's unexplained refusal of line 1. S. Deps: none. Done when: a sidecar beginning with EF BB BF produces one problem naming the byte order mark, no unknown-key or missing-key message fires for it, and `tests/test_validate_bom.py` writes the three bytes and pins the message. **Issue:** #195. (done 2026-12-20 00:03: `load_manifest` checks the raw bytes for `codecs.BOM_UTF8` before decoding and returns `fixtures/<name>: sidecar starts with a UTF-8 byte order mark (EF BB BF); save it as UTF-8 without a BOM` as its only problem for that file; the BOM is refused, never stripped, and every other message is unchanged. On Python 3.12.10 the old output for the same bytes was `sidecar is not valid TOML: line 1, column 1: Invalid statement`, because tomllib does not accept U+FEFF in a bare key, so the two-line unknown-key output the issue quotes did not reproduce; neither message named the BOM. The new suite has six cases, four of which fail on the old code. A BOM on `account.json` and on a root sidecar is out of scope.)
 
 ### Phase 3: Consumer contract
 
@@ -249,6 +250,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 ## 7. Changelog
 
 | When | What | Tasks |
+| 2026-12-20 00:03 | Task 2.85 (closing #195): `validate.py` names a byte order mark at the start of a fixture sidecar as the one problem for that file, and refuses it rather than stripping it; `tests/test_validate_bom.py` writes the three bytes at run time and pins the message. README metrics and test badge data were regenerated for the added cases. | 2.85 |
 | 2026-12-19 14:57 | Task 3.13 (closing #202): `tools/manifest.py` names a fixture directory that has one of its two files on stderr, in `validate.py`'s words, and exits 1, instead of leaving it out of the manifest; a directory with neither file and a hidden directory are still skipped. `tests/test_manifest_incomplete.py` pins both halves. README metrics and test badge data were regenerated for the added cases. | 3.8 |
 | 2026-12-19 14:54 | Task 3.15 (closing #201): `tools/capture.py` fetches the root document once per run and writes the bytes it verified, through a new `read_root` that `verify_network` wraps; `tests/test_capture_root_single_fetch.py` counts the requests. README metrics and test badge data were regenerated for the added cases. | 3.15 |
 | 2026-12-19 14:51 | Task 3.14 (closing #200): `scripts/sync_readme.py --check` no longer creates `site/data/` before it compares, so a failing check leaves the tree it checked as it found it, and a normal run still creates the directory. `tests/test_readme_check_is_read_only.py` pins both halves against a temporary directory. README metrics and test badge data were regenerated for the added cases. | 3.14 |
