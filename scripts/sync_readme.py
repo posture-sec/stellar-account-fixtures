@@ -8,6 +8,11 @@ Inspects the repository test suites, fixtures corpus, and status, and writes:
 4. Marked block between `<!-- SHAPE-GAPS:START -->` and `<!-- SHAPE-GAPS:END -->` in `README.md`.
 
 With `--check`, exits 1 if any target is stale without modifying files.
+
+A sidecar that cannot be read or parsed is refused rather than skipped: one line on stderr
+naming it, no traceback, nothing written, and exit status 2, the code `validate.py` and
+`scripts/roadmap_progress.py` use for input they cannot read. Skipping it used to publish a
+fixture row with an empty scenario and drop it from the network split while `--check` passed.
 """
 
 from __future__ import annotations
@@ -34,6 +39,26 @@ SHAPE_GAPS_END = "<!-- SHAPE-GAPS:END -->"
 BADGE_SCHEMA_VERSION = 1
 
 
+class UnreadableSidecar(Exception):
+    """A fixture.toml that cannot be read or parsed; the message names it."""
+
+
+def read_sidecar(sidecar: Path) -> dict:
+    """Parse one fixture sidecar, or raise UnreadableSidecar naming it and saying why."""
+    where = f"fixtures/{sidecar.parent.name}/{sidecar.name}"
+    try:
+        with open(sidecar, "rb") as f:
+            return tomllib.load(f)
+    except tomllib.TOMLDecodeError as exc:
+        raise UnreadableSidecar(f"{where}: sidecar is not valid TOML: {exc}") from None
+    except UnicodeDecodeError as exc:
+        raise UnreadableSidecar(f"{where}: sidecar is not valid UTF-8: {exc}") from None
+    except RecursionError:
+        raise UnreadableSidecar(f"{where}: sidecar is nested too deeply to parse") from None
+    except OSError as exc:
+        raise UnreadableSidecar(f"{where}: sidecar cannot be read: {exc.strerror}") from None
+
+
 def count_fixtures() -> int:
     if not FIXTURES_DIR.is_dir():
         return 9
@@ -49,7 +74,8 @@ def count_fixtures() -> int:
 def count_networks() -> tuple[int, int]:
     """Count public (mainnet) and testnet fixtures from sidecar metadata.
 
-    Returns (0, 0) when fixtures/ is not a directory.
+    Returns (0, 0) when fixtures/ is not a directory. Raises UnreadableSidecar when a
+    sidecar cannot be parsed, instead of leaving that fixture out of both counts.
     """
     if not FIXTURES_DIR.is_dir():
         return 0, 0
@@ -59,16 +85,11 @@ def count_networks() -> tuple[int, int]:
         if p.is_dir() and (p / "account.json").is_file():
             sidecar = p / "fixture.toml"
             if sidecar.is_file():
-                try:
-                    with open(sidecar, "rb") as f:
-                        data = tomllib.load(f)
-                    net = str(data.get("network", ""))
-                    if net == "public":
-                        mainnet += 1
-                    elif net == "testnet":
-                        testnet += 1
-                except Exception:
-                    pass
+                net = str(read_sidecar(sidecar).get("network", ""))
+                if net == "public":
+                    mainnet += 1
+                elif net == "testnet":
+                    testnet += 1
     return mainnet, testnet
 
 
@@ -107,7 +128,11 @@ def generate_metrics_table(
 
 
 def generate_accounts_table() -> str:
-    """Render 'The nine accounts' table from on-disk fixture sidecars sorted by id."""
+    """Render 'The nine accounts' table from on-disk fixture sidecars sorted by id.
+
+    Raises UnreadableSidecar for a sidecar that cannot be parsed, so no row is written with
+    a blank scenario for it.
+    """
     if not FIXTURES_DIR.is_dir():
         return f"{ACCOUNTS_START}\n| Fixture | Why it is here |\n|---|---|\n{ACCOUNTS_END}"
     rows: list[tuple[str, str]] = []
@@ -117,13 +142,9 @@ def generate_accounts_table() -> str:
             fixture_id = p.name
             scenario = ""
             if sidecar.is_file():
-                try:
-                    with open(sidecar, "rb") as f:
-                        data = tomllib.load(f)
-                    fixture_id = str(data.get("id", p.name))
-                    scenario = str(data.get("scenario", ""))
-                except Exception:
-                    pass
+                data = read_sidecar(sidecar)
+                fixture_id = str(data.get("id", p.name))
+                scenario = str(data.get("scenario", ""))
             rows.append((fixture_id, scenario))
     rows.sort(key=lambda item: item[0])
     lines = [
@@ -164,8 +185,7 @@ def fixture_shape_labels() -> set[str]:
     if not FIXTURES_DIR.is_dir():
         return labels
     for sidecar in FIXTURES_DIR.glob("*/fixture.toml"):
-        with sidecar.open("rb") as f:
-            data = tomllib.load(f)
+        data = read_sidecar(sidecar)
         shapes = data.get("shape")
         if not isinstance(shapes, list) or not all(isinstance(shape, str) for shape in shapes):
             raise ValueError(f"{sidecar} must contain a list of string shape labels")
@@ -202,6 +222,11 @@ def build_badge_json(label: str, message: str, color: str) -> dict[str, object]:
 
 
 def sync(*, check: bool = False) -> bool:
+    # Every sidecar is parsed before anything is written, so an unreadable one stops the run
+    # with the tree as it was rather than after the badge files have changed.
+    if FIXTURES_DIR.is_dir():
+        for sidecar in sorted(FIXTURES_DIR.glob("*/fixture.toml")):
+            read_sidecar(sidecar)
     fixtures_count = count_fixtures()
     mainnet_count, testnet_count = count_networks()
     test_count = count_tests()
@@ -285,7 +310,11 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    ok = sync(check=args.check)
+    try:
+        ok = sync(check=args.check)
+    except UnreadableSidecar as exc:
+        print(f"sync_readme: {exc}", file=sys.stderr)
+        return 2
     return 0 if ok else 1
 
 
