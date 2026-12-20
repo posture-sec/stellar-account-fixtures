@@ -114,7 +114,8 @@ class IncompleteFixture(unittest.TestCase):
         records = [json.loads(line) for line in out.splitlines()]
         self.assertEqual([record["id"] for record in records], ["good"])
         self.assertEqual(
-            set(records[0]), {"id", "account_id", "network", "kind", "ledger", "sha256"}
+            set(records[0]),
+            {"id", "account_id", "network", "kind", "ledger", "sha256", "manifest_version"},
         )
         self.assertNotIn("half", out)
 

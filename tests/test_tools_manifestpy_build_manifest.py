@@ -47,7 +47,7 @@ class BuildManifestTest(unittest.TestCase):
         self.assertEqual([r["id"] for r in records], ["alpha", "zeta"])
         self.assertEqual(
             set(records[0]),
-            {"id", "account_id", "network", "ledger", "kind", "sha256"},
+            {"id", "account_id", "network", "ledger", "kind", "sha256", "manifest_version"},
         )
         self.assertEqual(records[0]["ledger"], 7)
 

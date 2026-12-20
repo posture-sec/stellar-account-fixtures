@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
 """Generate a JSON Lines manifest of corpus fixtures for external consumers (issue #17, #18).
 
-Prints one JSON object per line with id, account_id, network, ledger, kind and sha256, sorted
-by id, allowing consumer test suites (such as Gauge) to pin the corpus by cryptographic content
-rather than repository commit hash.
+Prints one JSON object per line with id, account_id, network, ledger, kind, sha256 and
+manifest_version, sorted by id, allowing consumer test suites (such as Gauge) to pin the corpus
+by cryptographic content rather than repository commit hash.
+
+``manifest_version`` is the version of this record's shape, carried on every record rather than
+on a header line: a consumer that reads each line as a fixture keeps working, and one that
+cares can refuse a version it does not know. It is ``MANIFEST_VERSION`` and moves only when a
+key is renamed, removed or changes meaning; adding a key is not a new version. It is not the
+sidecar ``schema_version`` (``SCHEMA.md`` section 7), which describes ``fixture.toml``.
 Synthetic records omit ledger because they were never captured;
 captured records retain their integer ledger unchanged.
 
@@ -27,6 +33,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 FIXTURES_DIR = REPO_ROOT / "fixtures"
+# The shape of one manifest record. See the module docstring for when it moves.
+MANIFEST_VERSION = 1
 
 
 class ManifestError(Exception):
@@ -80,6 +88,7 @@ def build_manifest(fixtures_dir: Path | None = None) -> list[dict[str, object]]:
                 "network": str(data.get("network", "")),
                 "kind": str(data.get("kind", "")),
                 "sha256": digest,
+                "manifest_version": MANIFEST_VERSION,
             }
             if data.get("kind") != "synthetic":
                 record["ledger"] = data.get("ledger")

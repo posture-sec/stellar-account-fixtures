@@ -109,7 +109,7 @@ seed-shaped string (`S...`) is refused by both the capture tool and the validato
 | Indicator | Value | Source |
 |---|---|---|
 | Verified Captures | **15 accounts** (12 Mainnet, 3 Test) | `fixtures/` |
-| Test Suite | **724 passing** | `python -m unittest` |
+| Test Suite | **729 passing** | `python -m unittest` |
 | Integrity Assurance | **SHA-256 sidecars verified** | `validate.py` |
 | Safety Invariant | **Zero secret keys (`S...`)** | Validator enforced |
 <!-- METRICS:END -->
@@ -161,7 +161,9 @@ account = json.loads(fixture.read_text())
 ```
 
 Consumers can pin fixtures by content instead of repository commit using `tools/manifest.py`.
-The tool prints one JSON line per fixture with its `id`, `account_id`, `network`, `ledger`, and `sha256`:
+The tool prints one JSON line per fixture with its `id`, `account_id`, `network`, `ledger`, and `sha256`,
+plus `kind` and `manifest_version`, the version of the record shape (currently `1`), so a consumer can
+refuse a record shape it does not know. There is no header line:
 
 ```bash
 python3 tools/manifest.py

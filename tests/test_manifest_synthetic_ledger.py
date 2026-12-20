@@ -30,6 +30,7 @@ class SyntheticLedgerTest(unittest.TestCase):
                         "network": "public",
                         "kind": "synthetic",
                         "sha256": hashlib.sha256(body).hexdigest(),
+                        "manifest_version": 1,
                     }
                 ],
             )

@@ -51,6 +51,7 @@ class ManifestKindTest(unittest.TestCase):
                     "ledger": 7,
                     "kind": "captured",
                     "sha256": digest,
+                    "manifest_version": 1,
                 },
                 {
                     "id": "synthetic-one",
@@ -58,6 +59,7 @@ class ManifestKindTest(unittest.TestCase):
                     "network": "public",
                     "kind": "synthetic",
                     "sha256": hashlib.sha256(b"{}\n").hexdigest(),
+                    "manifest_version": 1,
                 },
             ],
         )
