@@ -296,12 +296,20 @@ def seed_findings(text: str, label: str) -> list[str]:
     different version byte, so a shape match is already a refusal. Decoding it
     adds nothing a reader should trust; the note just says whether the token is
     a fabricated shape or a key that really exists.
+
+    Each finding gives the 1-based line and column of the match and its length, read from
+    the text as it is, with no parse: a malformed file still gets a position. The token
+    itself is never in the message, because a real seed in a report is a leak.
     """
     found = []
-    for token in SEED_SHAPE.findall(text):
+    for match in SEED_SHAPE.finditer(text):
+        token = match.group()
         suffix = " and its checksum verifies" if is_valid_seed(token) else ""
+        line = text.count("\n", 0, match.start()) + 1
+        column = match.start() - (text.rfind("\n", 0, match.start()) + 1) + 1
         found.append(
-            f"{label} contains a seed-shaped string{suffix}; the corpus holds public data only"
+            f"{label} contains a seed-shaped string{suffix} at line {line}, column {column} "
+            f"({len(token)} characters); the corpus holds public data only"
         )
     return found
 
