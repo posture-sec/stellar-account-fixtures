@@ -289,3 +289,6 @@ severities, no rule ids and no policy: those belong to Gauge, which reads a real
 and evaluates rules, and to Airlock, which reads repositories. A fixture here is an input,
 and the only claim it makes is that these bytes came from that URL on that date at that
 ledger, or that a human wrote them and said so.
+
+See [docs/consumers/no-expectations.md](docs/consumers/no-expectations.md) for why fixtures
+hold no expectations, severities, or rule ids.

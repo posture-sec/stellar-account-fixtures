@@ -106,6 +106,7 @@ account = json.loads((local / "account.json").read_text())
 assert set(sidecar["shape"]) <= shapes_of(account)   # your own re-derivation, or the tool's</pre>
           </div>
           <p>The assert is the point. A vendored copy keeps the provenance in the same directory, so the test that reads it can check it, and a fixture whose bytes were edited afterwards fails loudly instead of passing against a shape nobody re-derived. Ids are part of the contract and are never reused or renamed; if a fixture has to go, <code>SCHEMA.md</code> 7 is the discussion.</p>
+          <p>For a complete verification example in Python and Go, including synthetic fixtures and troubleshooting, see <a href="https://github.com/posture-sec/stellar-account-fixtures/blob/main/docs/consumers/verify-digest.md">Verify a Fixture Digest</a>.</p>
         </section>
 
         <section id="selecting">
@@ -200,6 +201,7 @@ for sidecar in sorted(CORPUS.glob("*/fixture.toml")):
               </tr>
             </tbody>
           </table>
+          <p>See <a href="../docs/consumers/shape-to-rule.md">shape-to-rule mapping</a> for which labels exercise which consumer rules, and which labels have no captured specimen.</p>
           <p class="small muted">Counts are the derived sets, recomputed from <code>account.json</code> by the same function <code>validate.py</code> uses, and <code>tests/test_site.py</code> fails the build if this table and the corpus disagree.</p>
         </section>
 

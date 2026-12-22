@@ -75,6 +75,9 @@ SHA-256 of the bytes next to it. `validate.py` recomputes all of that and fails 
 sidecar no longer describes its capture, or if a `shape` label is not visible in the
 bytes.
 
+See [Why this corpus carries no expectations or rule ids](docs/consumers/no-expectations.md)
+for the separation between objective chain data and security evaluation.
+
 ```
 $ python3 validate.py --report
 fixtures/asset-heavy-exchange: has_home_domain, many_balances, master_is_signer, no_data, no_inflation, not_sponsored, single_signer, sponsoring, thresholds_zero
@@ -158,6 +161,12 @@ from pathlib import Path
 
 fixture = Path("stellar-account-fixtures/fixtures/multisig-custody/account.json")
 account = json.loads(fixture.read_text())
+```
+
+To load every fixture directory in alphabetical order and parse both files together, run [examples/load_every_fixture.py](examples/load_every_fixture.py):
+
+```bash
+python3 examples/load_every_fixture.py
 ```
 
 Consumers can pin fixtures by content instead of repository commit using `tools/manifest.py`.
