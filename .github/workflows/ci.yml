@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   checks:
-    name: ${{ matrix.python-version == '3.11' && 'ci / python' || 'ci / python (3.12)' }}
+    name: ci / python
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

@@ -7,7 +7,7 @@ package installation.
 
 | Python | GitHub check | What runs |
 | --- | --- | --- |
-| 3.11 | `ci / python` | Required baseline, corpus validation, both test suites, Ruff and mypy |
+| 3.11 | `ci / python (3.11)` | Required baseline, corpus validation, both test suites, Ruff and mypy |
 | 3.12 | `ci / python (3.12)` | Both test suites |
 
 The [workflow](../.github/workflows/ci.yml) runs these jobs independently.
