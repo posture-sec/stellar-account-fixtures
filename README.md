@@ -112,7 +112,7 @@ seed-shaped string (`S...`) is refused by both the capture tool and the validato
 | Indicator | Value | Source |
 |---|---|---|
 | Verified Captures | **15 accounts** (12 Mainnet, 3 Test) | `fixtures/` |
-| Test Suite | **816 passing** | `python -m unittest` |
+| Test Suite | **821 passing** | `python -m unittest` |
 | Integrity Assurance | **SHA-256 sidecars verified** | `validate.py` |
 | Safety Invariant | **Zero secret keys (`S...`)** | Validator enforced |
 <!-- METRICS:END -->
@@ -231,16 +231,21 @@ that the label stays uncovered rather than being manufactured with a capture.
 
 ## Checks
 
+Before pushing, run `scripts/check_all.sh` with the development tools installed.
+See [Python support](docs/python-support.md) for setup and CI coverage.
+
 ```
 python3 validate.py                 # corpus against its own sidecars
 python3 -m unittest test_validate                  # corpus and capture tests
 python3 -m unittest discover -s tests -t tests     # supporting, documentation and gate tests
 ruff check . && ruff format --check .
 mypy
+mypy validate.py tools/capture.py scripts/roadmap_progress.py scripts/sync_readme.py
 python3 scripts/roadmap_progress.py --check ROADMAP.md   # the table is derived, not typed
+python3 scripts/sync_readme.py --check
 ```
 
-`.github/workflows/ci.yml` runs those on Python 3.11 and 3.12 for every pull request and
+`.github/workflows/ci.yml` runs both test suites on Python 3.11 and 3.12 for every pull request and
 every push to `main`; `.github/workflows/roadmap-check.yml` is the roadmap gate. The Status
 table above is generated from the same unittest discovery by `scripts/sync_readme.py`; see
 `docs/test-counts.md` for how the count is derived. The run that proves
@@ -264,6 +269,8 @@ workflow mechanics, the three drift categories, the shape-checked expectation fi
 `dry_run` input and the triage steps for issue #29.
 
 ## Status and licence
+
+See [Corpus versioning](docs/versioning.md) for fixture IDs, updates, migration and release notes.
 
 Pre-release. No tag, no version to depend on, and the corpus is small enough that the
 shape set will grow rather than stay fixed. Apache License 2.0; see `LICENSE`. The account

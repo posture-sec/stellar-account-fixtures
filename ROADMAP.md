@@ -1,6 +1,6 @@
 # ROADMAP: Stellar account fixtures
 
-Last updated: 2026-12-24T09:57Z (pin scenario limit tests)
+Last updated: 2026-12-24T10:00Z (tasks 2.98 to 2.100 and 3.40)
 
 
 
@@ -40,9 +40,9 @@ empty gap list is gate G2.
 |---|---|---|---|---|
 | 0 | Ground truth | 6 | 6 | 100% |
 | 1 | Repository wrapper | 10 | 10 | 100% |
-| 2 | Coverage | 95 | 97 | 98% |
-| 3 | Consumer contract | 36 | 37 | 97% |
-| **All phases** | **Readiness total** | **147** | **150** | **98%** |
+| 2 | Coverage | 98 | 100 | 98% |
+| 3 | Consumer contract | 37 | 38 | 97% |
+| **All phases** | **Readiness total** | **151** | **154** | **98%** |
 | Gates | G1 to G5 | 3 | 5 | 60% |
 <!-- PROGRESS:END -->
 
@@ -233,6 +233,10 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 
 - [x] **2.97** Pin the inclusive 200-character scenario limit at `validate.py:29` with direct `SCENARIO_MAX` and `scenario_error` tests in `tests/test_validatepy_scenario_max.py` (#272).
 
+- [x] **2.98** Audit site badges, coverage counts, fixture cells and gaps against account bytes in `tests/test_site_claims.py` (#130).
+- [x] **2.99** Keep the Python 3.11 required check distinct from the parallel 3.12 test job and publish `docs/python-support.md` (#132).
+- [x] **2.100** Run local checks in order with executable `scripts/check_all.sh`, stopping on the first failure (#133).
+
 ### Phase 3: Consumer contract
 
 - [x] **3.1** `tools/manifest.py`: print one JSON line per fixture with id, account id, network, ledger and `sha256`, so a consumer can pin the corpus by content instead of by commit. M. Deps: 0.4. Done when: its output is reproducible from a clean checkout and a test asserts the line count equals the fixture count. **Issue:** #17. (done 2026-11-20: `tools/manifest.py` outputs sorted JSON lines, verified with `tests/test_manifest.py`; issue #17.)
@@ -277,6 +281,8 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 - [x] **3.39** `docs/consumers/g5-evidence.md`: provide a structured evidence checklist, reusable Markdown template and independent reproduction steps for gate G5, clearly separating illustrative placeholders from real proof; link the guide from `README.md` and `site/consumers.html`. S. Deps: none. Done when: the checklist covers the consumer repository, revision, two or more fixture paths, test file and functions, command, real output and prerequisites, and G5 stays unticked. **Issue:** #120. (done 2026-12-23 11:20: documented the G5 requirements from `ROADMAP.md` section 3 and issue #6; no external consumer evidence exists yet, so gate G5 remains open.)
 
 
+
+- [x] **3.40** Define permanent fixture IDs, refreshes, schema migration and release notes in `docs/versioning.md` (#129).
 
 ## 6. Decision log
 

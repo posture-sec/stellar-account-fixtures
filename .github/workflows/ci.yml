@@ -24,6 +24,7 @@ jobs:
     name: ci / python
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       # Matrix the test execution step across the two supported interpreters.
       # Corpus validation, lint, format and types run once on 3.11 as the
       # primary baseline to keep CI run times fast.
