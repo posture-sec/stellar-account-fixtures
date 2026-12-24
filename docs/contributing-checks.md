@@ -86,6 +86,8 @@ line. CI passes the pull request base branch instead of `origin/main`:
 scripts/check_roadmap_touched.sh "origin/${GITHUB_BASE_REF}"
 ```
 
+On a push event CI uses the commit before the push instead, because `GITHUB_BASE_REF` is empty there.
+
 Fetch the base branch first if `origin/main` is not present in your clone.
 
 ### `python3 scripts/roadmap_progress.py --check ROADMAP.md`

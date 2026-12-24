@@ -29,14 +29,26 @@ jobs:
           fetch-depth: 0
 
       - name: ROADMAP.md touched in the same change
-        # GITHUB_BASE_REF is empty on push events, so run this base-diff gate only
-        # for pull requests. The derived-table and README checks still run on push.
-        if: github.event_name == 'pull_request'
+        # A push has no GITHUB_BASE_REF, so use the commit before the push.
         env:
+          EVENT_NAME: ${{ github.event_name }}
           GITHUB_BASE_REF: ${{ github.base_ref }}
+          PUSH_BEFORE: ${{ github.event.before }}
         run: |
-          git fetch --no-tags origin "${GITHUB_BASE_REF}"
-          scripts/check_roadmap_touched.sh "origin/${GITHUB_BASE_REF}"
+          if [ "${EVENT_NAME}" = "pull_request" ]; then
+            git fetch --no-tags origin "${GITHUB_BASE_REF}"
+            scripts/check_roadmap_touched.sh "origin/${GITHUB_BASE_REF}"
+          else
+            base="${PUSH_BEFORE}"
+            if [ -z "${base}" ] || [ "${base}" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+              base="HEAD^"
+            fi
+            if ! git rev-parse --verify --quiet "${base}^{commit}" >/dev/null; then
+              echo "check_roadmap_touched: no base commit to compare on this push"
+              exit 0
+            fi
+            scripts/check_roadmap_touched.sh "${base}"
+          fi
 
       - name: Progress table agrees with the task lines
         run: python3 scripts/roadmap_progress.py --check ROADMAP.md
