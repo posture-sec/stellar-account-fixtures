@@ -1,6 +1,6 @@
 # ROADMAP: Stellar account fixtures
 
-Last updated: 2026-12-23T11:28Z (add documentation index)
+Last updated: 2026-12-24T09:57Z (pin scenario limit tests)
 
 
 
@@ -40,9 +40,9 @@ empty gap list is gate G2.
 |---|---|---|---|---|
 | 0 | Ground truth | 6 | 6 | 100% |
 | 1 | Repository wrapper | 10 | 10 | 100% |
-| 2 | Coverage | 94 | 96 | 98% |
+| 2 | Coverage | 95 | 97 | 98% |
 | 3 | Consumer contract | 36 | 37 | 97% |
-| **All phases** | **Readiness total** | **146** | **149** | **98%** |
+| **All phases** | **Readiness total** | **147** | **150** | **98%** |
 | Gates | G1 to G5 | 3 | 5 | 60% |
 <!-- PROGRESS:END -->
 
@@ -230,6 +230,8 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 - [x] **2.95** `tests/test_site_link_check.py`: parse every `site/*.html` page with the standard library `html.parser` and resolve each internal `href` and `src` against the files under `site/`, and each `#fragment` against an `id` (or `<a name>`) in the page it targets, so a renamed shape card or moved asset fails CI before `pages.yml` publishes it. S. Deps: none. Done when: the suite passes on the shipped site with zero dead references and reports a broken link as `site/<page>:<line>: <attr>="<value>": <why>`. **Issue:** #111. (done 2026-12-19 18:20: the shipped site resolves cleanly, external URLs are skipped and never fetched, and eight synthetic sites pin a missing page, a missing anchor in another page and in the same page, a missing asset, a link that leaves `site/`, every defect being reported rather than the first, and the valid forms (query strings, `./`, a bare `#`, `<a name>`). Renaming `id="has_home_domain"` in `site/shapes.html` fails it at `consumers.html:167`, `index.html:132` and `index.html:193`.)
 
 - [x] **2.96** `docs/README.md`: index the documentation on the current branch into specifications and core contracts, contributor workflows, consumer integration guides, specimen reference notes and static site pages; explain the difference between `docs/` Markdown and `site/` pages and give role-based starting points. S. Deps: none. Done when: every listed relative link resolves, all existing Markdown under `docs/` and `docs/consumers/` is indexed, and no link points to an unmerged guide. **Issue:** #122. (done 2026-12-23 11:28: indexed the 14 existing Markdown files under `docs/` and the six consumer guides present on this branch; `scripts/check_docs_links.py` reports 0 broken links.)
+
+- [x] **2.97** Pin the inclusive 200-character scenario limit at `validate.py:29` with direct `SCENARIO_MAX` and `scenario_error` tests in `tests/test_validatepy_scenario_max.py` (#272).
 
 ### Phase 3: Consumer contract
 
