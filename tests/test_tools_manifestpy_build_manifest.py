@@ -39,13 +39,15 @@ class BuildManifestTest(unittest.TestCase):
     def test_sorts_by_id_and_uses_exact_record_fields(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            write_fixture(root, "z-dir", fixture_id="alpha", sha="a" * 64)
-            write_fixture(root, "a-dir", fixture_id="zeta", sha="b" * 64)
+            body = b'{"account_id": "G"}\n'
+            digest = hashlib.sha256(body).hexdigest()
+            write_fixture(root, "z-dir", fixture_id="alpha", sha=digest)
+            write_fixture(root, "a-dir", fixture_id="zeta", sha=digest)
             records = manifest.build_manifest(root)
         self.assertEqual([r["id"] for r in records], ["alpha", "zeta"])
         self.assertEqual(
             set(records[0]),
-            {"id", "account_id", "network", "ledger", "sha256"},
+            {"id", "account_id", "network", "ledger", "kind", "sha256", "manifest_version"},
         )
         self.assertEqual(records[0]["ledger"], 7)
 
@@ -56,7 +58,11 @@ class BuildManifestTest(unittest.TestCase):
             records = manifest.build_manifest(root)
         self.assertEqual(records[0]["sha256"], hashlib.sha256(account).hexdigest())
 
-    def test_incomplete_or_non_directory_entries_are_ignored(self) -> None:
+    def test_build_manifest_still_leaves_out_incomplete_and_non_directory_entries(self) -> None:
+        # build_manifest returns only complete records. That an incomplete directory is
+        # reported rather than left out silently is find_incomplete's job (issue #202,
+        # tests/test_manifest_incomplete.py); this test used to be named
+        # ..._are_ignored and also stood for "ignored without a word", which no longer holds.
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             write_fixture(root, "good", fixture_id="good")

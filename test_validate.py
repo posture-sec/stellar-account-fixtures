@@ -34,9 +34,8 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
-import capture  # noqa: E402
-
 import validate  # noqa: E402
+from tools import capture  # noqa: E402
 from validate import crc16_xmodm, shapes_of  # noqa: E402
 
 ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"

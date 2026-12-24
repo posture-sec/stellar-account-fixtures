@@ -57,7 +57,11 @@ class ValidateRootPrefixTest(unittest.TestCase):
     def test_bad_passphrase_root_prefix_resolves_from_repo_root(self) -> None:
         for network in self.networks:
             with self.subTest(network=network):
-                bad_payload = json.dumps({"network_passphrase": "wrong passphrase"}).encode("utf-8")
+                # A root document ends with a newline; the bad passphrase is the only
+                # problem this case is about, so the payload carries the newline.
+                bad_payload = (
+                    json.dumps({"network_passphrase": "wrong passphrase"}) + "\n"
+                ).encode("utf-8")
                 self._write_root(network, bad_payload)
 
                 problems, _ = validate.validate(self.root)

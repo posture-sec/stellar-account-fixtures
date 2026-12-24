@@ -7,6 +7,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 import scripts.sync_readme as sync_readme
@@ -36,7 +37,7 @@ class SyncTest(unittest.TestCase):
             'sha256 = "abc"\naccount_id = "G"\nledger = 1\ncaptured_at = "t"\ncore = "c"\n',
             encoding="utf-8",
         )
-        self.patches = [
+        self.patches: list[Any] = [
             mock.patch.object(sync_readme, "README_PATH", self.root / "README.md"),
             mock.patch.object(sync_readme, "SCHEMA_PATH", self.root / "SCHEMA.md"),
             mock.patch.object(sync_readme, "FIXTURES_DIR", self.root / "fixtures"),

@@ -45,6 +45,7 @@ class RoadmapTrigger(unittest.TestCase):
         text = read_workflow()
         match = TRIGGER_BLOCK.search(text)
         self.assertIsNotNone(match)
+        assert match is not None
         self.assertNotRegex(match.group("body"), PATH_FILTER)
 
 

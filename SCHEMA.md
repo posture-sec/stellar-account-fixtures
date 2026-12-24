@@ -40,7 +40,8 @@ ROADMAP.md          tasks, gates, progress table and decision log
 
 A fixture id is kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`) and equals its directory name.
 A fixture directory contains exactly `account.json` and `fixture.toml`; a third file is
-a validator problem, because the schema does not know what to do with it.
+a validator problem, because the schema does not know what to do with it, and so is a
+subdirectory, which is reported by name and never entered.
 
 ## 2. account.json
 
@@ -77,7 +78,7 @@ schema does not define is a key no consumer will read.
 | `source_url` | required | forbidden | The exact URL that was read. |
 | `captured_at` | required | forbidden | `YYYY-MM-DDTHH:MM:SSZ`, UTC, not in the future. |
 | `ledger` | required | forbidden | `last_modified_ledger` of the resource, positive. |
-| `horizon_version` | required | forbidden | Version string from the endpoint that served it. |
+| `horizon_version` | required | forbidden | Version string from the endpoint that served it; `unknown` means neither `coreversion` nor `horizon_version` was reported. The capture tool warns on stderr and still writes the fixture. |
 | `sha256` | required | forbidden | SHA-256 of `account.json` as it sits on disk. |
 
 `synthetic` exists for shapes that cannot be captured, and the split is strict: a
@@ -290,3 +291,6 @@ severities, no rule ids and no policy: those belong to Gauge, which reads a real
 and evaluates rules, and to Airlock, which reads repositories. A fixture here is an input,
 and the only claim it makes is that these bytes came from that URL on that date at that
 ledger, or that a human wrote them and said so.
+
+See [docs/consumers/no-expectations.md](docs/consumers/no-expectations.md) for why fixtures
+hold no expectations, severities, or rule ids.

@@ -32,10 +32,8 @@ class ValidateAccountIdVersionTest(unittest.TestCase):
                 data = tomllib.load(f)
 
             account_id = data.get("account_id")
-            self.assertIsInstance(
-                account_id,
-                str,
-                f"Sidecar {directory.name} missing string account_id",
+            assert isinstance(account_id, str), (
+                f"Sidecar {directory.name} missing string account_id"
             )
             self.assertEqual(
                 len(account_id),

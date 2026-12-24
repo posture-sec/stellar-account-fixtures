@@ -51,6 +51,17 @@ class ReadmeNetworkSplitTest(unittest.TestCase):
             finally:
                 sr.FIXTURES_DIR = orig_dir
 
+    def test_missing_directory_returns_zero_pair(self) -> None:
+        import scripts.sync_readme as sr
+
+        orig_dir = sr.FIXTURES_DIR
+        try:
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                sr.FIXTURES_DIR = Path(tmp_dir) / "absent"
+                self.assertEqual(sr.count_networks(), (0, 0))
+        finally:
+            sr.FIXTURES_DIR = orig_dir
+
     def test_zero_em_dashes(self) -> None:
         content = Path(__file__).read_text(encoding="utf-8")
         self.assertNotIn("\u2014", content)

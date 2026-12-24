@@ -9,6 +9,8 @@ MOD_PATH = REPO / "scripts" / "roadmap_progress.py"
 
 def load_module():
     spec = importlib.util.spec_from_file_location("roadmap_progress", MOD_PATH)
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)

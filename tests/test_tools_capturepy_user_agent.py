@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import unittest
+import urllib.request
 from unittest import mock
 
 from tools import capture
@@ -24,10 +25,10 @@ class FakeResponse:
 
 class FakeOpener:
     def __init__(self) -> None:
-        self.request = None
-        self.timeout = None
+        self.request: urllib.request.Request | None = None
+        self.timeout: int | None = None
 
-    def open(self, request: object, timeout: int) -> FakeResponse:
+    def open(self, request: urllib.request.Request, timeout: int) -> FakeResponse:
         self.request = request
         self.timeout = timeout
         return FakeResponse()
@@ -43,7 +44,7 @@ class UserAgentTest(unittest.TestCase):
         opener = FakeOpener()
         with mock.patch.object(capture, "OPENER", opener):
             self.assertEqual(capture.fetch("https://example.invalid/account", 10), b"{}")
-        self.assertIsNotNone(opener.request)
+        assert opener.request is not None
         self.assertEqual(opener.request.get_header("User-agent"), capture.USER_AGENT)
         self.assertEqual(opener.timeout, 15)
 
@@ -53,6 +54,7 @@ class UserAgentTest(unittest.TestCase):
             opener = FakeOpener()
             with mock.patch.object(capture, "OPENER", opener):
                 capture.fetch("https://example.invalid/account", 10)
+            assert opener.request is not None
             self.assertFalse(opener.request.get_header("User-agent"))
 
 

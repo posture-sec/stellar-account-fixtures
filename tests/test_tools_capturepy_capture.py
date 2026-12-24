@@ -14,7 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 
-import capture  # noqa: E402
+from tools import capture  # noqa: E402
 
 ACCOUNT_ID = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF"
 FIXTURE_ID = "plain-one"
@@ -41,7 +41,7 @@ class CaptureTest(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.fake = FakeHorizon({"account_id": ACCOUNT_ID, "last_modified_ledger": 10})
 
-    def run_capture(self, **overrides: object) -> object:
+    def run_capture(self, **overrides: object) -> Path:
         args: dict[str, object] = {
             "fixture_id": FIXTURE_ID,
             "account_id": ACCOUNT_ID,

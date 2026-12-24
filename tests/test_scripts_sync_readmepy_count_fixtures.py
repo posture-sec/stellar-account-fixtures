@@ -21,12 +21,12 @@ class CountFixturesTest(unittest.TestCase):
         )
         self.assertEqual(sync_readme.count_fixtures(), expected)
 
-    def test_missing_fixtures_directory_returns_legacy_fallback(self) -> None:
+    def test_missing_fixtures_directory_returns_zero(self) -> None:
         original = sync_readme.FIXTURES_DIR
         try:
             with tempfile.TemporaryDirectory() as tmp:
                 sync_readme.FIXTURES_DIR = Path(tmp) / "absent"
-                self.assertEqual(sync_readme.count_fixtures(), 9)
+                self.assertEqual(sync_readme.count_fixtures(), 0)
         finally:
             sync_readme.FIXTURES_DIR = original
 

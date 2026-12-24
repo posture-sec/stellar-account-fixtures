@@ -31,16 +31,17 @@ NOT_OBJECT = "not a JSON object"
 
 # Each row is (label, bytes written as the root document, the problem it must produce).
 # NOT_JSON rows match on the prefix only; the others match the whole message.
+# Every row ends with a newline so the missing-newline rule stays out of this table; the
+# empty file, which cannot carry one, has its own test below that expects both problems.
 BYTE_CASES: list[tuple[str, bytes, str]] = [
-    ("empty file", b"", NOT_JSON),
     ("whitespace only", b" \n\t\n", NOT_JSON),
-    ("truncated object", b'{"network_passphrase": "Public Glo', NOT_JSON),
+    ("truncated object", b'{"network_passphrase": "Public Glo\n', NOT_JSON),
     ("trailing garbage", b'{"network_passphrase": "x"} }\n', NOT_JSON),
     ("invalid UTF-8 start byte", b"\xff\xfe{}\n", NOT_JSON),
     ("truncated multibyte sequence", b'{"network_passphrase": "\xc3"}\n', NOT_JSON),
     ("lone continuation byte", b'{"horizon_version": "\x80"}\n', NOT_JSON),
-    ("deeply nested arrays", b"[" * 100_000, NOT_JSON),
-    ("deeply nested objects", b'{"a":' * 100_000, NOT_JSON),
+    ("deeply nested arrays", b"[" * 100_000 + b"\n", NOT_JSON),
+    ("deeply nested objects", b'{"a":' * 100_000 + b"\n", NOT_JSON),
     ("JSON array", b"[]\n", NOT_OBJECT),
     ("array holding the object", b'[{"network_passphrase": "x"}]\n', NOT_OBJECT),
     ("JSON integer", b"7\n", NOT_OBJECT),
@@ -109,6 +110,23 @@ class MalformedRootDocument(unittest.TestCase):
                     self.write_root_bytes(network, data)
                     self.assert_only_problem(network, expected)
             self.write_root_bytes(network, original)
+
+    def test_an_empty_root_reports_both_the_parse_and_newline_problems(self) -> None:
+        """Empty bytes are not JSON and do not end with a newline; both are named."""
+        for network in self.networks:
+            with self.subTest(network=network):
+                original = self.root_path(network).read_bytes()
+                self.write_root_bytes(network, b"")
+                problems = self.problems()
+                self.assertEqual(len(problems), 2, problems)
+                where = f"corpus/root-{network}.json: "
+                self.assertTrue(all(problem.startswith(where) for problem in problems), problems)
+                self.assertIn(f"{where}root document does not end with a newline", problems)
+                self.assertTrue(
+                    any(problem.startswith(f"{where}{NOT_JSON}") for problem in problems),
+                    problems,
+                )
+                self.write_root_bytes(network, original)
 
     def test_a_directory_named_like_the_root_document_is_missing(self) -> None:
         for network in self.networks:

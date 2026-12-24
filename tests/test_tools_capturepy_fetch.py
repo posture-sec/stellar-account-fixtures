@@ -6,6 +6,7 @@ from __future__ import annotations
 import sys
 import unittest
 import urllib.error
+from http.client import HTTPMessage
 from pathlib import Path
 from unittest import mock
 
@@ -13,7 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 
-import capture  # noqa: E402
+from tools import capture  # noqa: E402
 
 
 class FakeResponse:
@@ -63,7 +64,7 @@ class FetchTest(unittest.TestCase):
 
     def test_4xx_is_refused_without_sleeping(self) -> None:
         error = urllib.error.HTTPError(
-            "https://horizon.stellar.org/accounts/G", 404, "Not Found", {}, None
+            "https://horizon.stellar.org/accounts/G", 404, "Not Found", HTTPMessage(), None
         )
         opener = mock.MagicMock()
         opener.open.side_effect = error
@@ -81,7 +82,7 @@ class FetchTest(unittest.TestCase):
 
     def test_5xx_is_retried_three_times_then_fails(self) -> None:
         error = urllib.error.HTTPError(
-            "https://horizon.stellar.org/", 500, "Server Error", {}, None
+            "https://horizon.stellar.org/", 500, "Server Error", HTTPMessage(), None
         )
         opener = mock.MagicMock()
         opener.open.side_effect = error

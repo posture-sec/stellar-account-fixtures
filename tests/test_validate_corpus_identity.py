@@ -56,9 +56,10 @@ class ValidateCorpusIdentityTest(unittest.TestCase):
                     self.assertNotIn("source_url", sidecar)
                     continue
                 network = sidecar.get("network")
+                assert isinstance(network, str)
                 self.assertIn(network, validate.NETWORKS)
                 source_url = sidecar.get("source_url")
-                self.assertIsInstance(source_url, str)
+                assert isinstance(source_url, str)
                 endpoint, _ = validate.NETWORKS[network]
                 self.assertEqual(
                     urlparse(source_url).hostname,
