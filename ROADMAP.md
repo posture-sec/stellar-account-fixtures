@@ -1,6 +1,6 @@
 # ROADMAP: Stellar account fixtures
 
-Last updated: 2026-12-24T11:05Z (skip roadmap-touched gate on push to main)
+Last updated: 2026-12-24T11:35Z (use push base commit for roadmap gate)
 
 
 
@@ -298,6 +298,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 ## 7. Changelog
 
 | When | What | Tasks |
+| 2026-12-24T11:35Z | Use the commit before the push as the base for the roadmap-touched gate on push events, so `GITHUB_BASE_REF` is no longer needed there. | none |
 | 2026-12-23T11:28Z | Task 2.96 (closing #122): add `docs/README.md` as the documentation index for the branch, covering core contracts, contributor workflows, consumer integration guides, specimen notes and role-based starting points, and explain the `docs/` versus `site/` distinction without linking unmerged guides. | 2.96 |
 | 2026-12-23T11:20Z | Task 3.39 (closing #120): add `docs/consumers/g5-evidence.md` with the gate G5 evidence checklist, reusable submission template, illustrative placeholder example and maintainer reproduction steps; link it from README and `site/consumers.html`. Gate G5 remains unticked because no external consumer evidence is recorded. | 3.39 |
 
