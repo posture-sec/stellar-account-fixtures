@@ -6,6 +6,7 @@ import unittest
 from collections import Counter, defaultdict
 from html.parser import HTMLParser
 from pathlib import Path
+from typing import Any, ClassVar
 
 from validate import ALL_SHAPES, shapes_of
 
@@ -15,7 +16,17 @@ ROOT = Path(__file__).resolve().parents[1]
 class Claims(HTMLParser):
     """Keep source lines and visible text for badges and table cells."""
 
-    def __init__(self, path):
+    section: str
+    tables: dict[str, list[list[tuple[int, str]]]]
+    badges: list[tuple[int, str]]
+    entries: list[tuple[int, str, str]]
+    entry: bool
+    badge: bool
+    cell: bool
+    line: int
+    parts: list[str]
+
+    def __init__(self, path: Path) -> None:
         super().__init__()
         self.section = ""
         self.tables = defaultdict(list)
@@ -27,11 +38,11 @@ class Claims(HTMLParser):
         self.feed(path.read_text(encoding="utf-8"))
         self.close()
 
-    def handle_starttag(self, tag, attrs):
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = dict(attrs)
         line = self.getpos()[0]
         if tag == "section":
-            self.section = attributes.get("id")
+            self.section = attributes.get("id") or ""
         elif tag == "h3" and attributes.get("class") == "entry-name":
             self.entry = True
             self.line = line
@@ -47,11 +58,11 @@ class Claims(HTMLParser):
             self.line = line
             self.parts = []
 
-    def handle_data(self, data):
+    def handle_data(self, data: str) -> None:
         if self.cell or self.badge or self.entry:
             self.parts.append(data)
 
-    def handle_endtag(self, tag):
+    def handle_endtag(self, tag: str) -> None:
         if tag == "section":
             self.section = ""
         elif tag == "h3" and self.entry:
@@ -68,8 +79,14 @@ class Claims(HTMLParser):
 
 
 class SiteClaims(unittest.TestCase):
+    pages: ClassVar[dict[str, Claims]]
+    accounts: ClassVar[dict[str, dict[str, Any]]]
+    shapes: ClassVar[dict[str, set[str]]]
+    counts: ClassVar[Counter[str]]
+    gaps: ClassVar[set[str]]
+
     @classmethod
-    def setUpClass(cls):
+    def setUpClass(cls) -> None:
         cls.pages = {p.name: Claims(p) for p in (ROOT / "site").glob("*.html")}
         cls.accounts = {
             p.parent.name: json.loads(p.read_bytes())
