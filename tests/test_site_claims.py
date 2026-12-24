@@ -52,7 +52,7 @@ class Claims(HTMLParser):
         elif tag in ("td", "th"):
             self.cell = True
             self.line = line
-            self.parts = [attributes.get("aria-label", "")]
+            self.parts = [attributes.get("aria-label") or ""]
         elif tag == "a" and attributes.get("href") == "shapes.html" and not self.cell:
             self.badge = True
             self.line = line
@@ -83,7 +83,7 @@ class SiteClaims(unittest.TestCase):
     accounts: ClassVar[dict[str, dict[str, Any]]]
     shapes: ClassVar[dict[str, set[str]]]
     counts: ClassVar[Counter[str]]
-    gaps: ClassVar[set[str]]
+    gaps: ClassVar[frozenset[str]]
 
     @classmethod
     def setUpClass(cls) -> None:
