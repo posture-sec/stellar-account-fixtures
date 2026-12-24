@@ -29,6 +29,9 @@ jobs:
           fetch-depth: 0
 
       - name: ROADMAP.md touched in the same change
+        # GITHUB_BASE_REF is empty on push events, so run this base-diff gate only
+        # for pull requests. The derived-table and README checks still run on push.
+        if: github.event_name == 'pull_request'
         env:
           GITHUB_BASE_REF: ${{ github.base_ref }}
         run: |
