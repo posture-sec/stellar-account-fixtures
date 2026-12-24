@@ -112,7 +112,7 @@ seed-shaped string (`S...`) is refused by both the capture tool and the validato
 | Indicator | Value | Source |
 |---|---|---|
 | Verified Captures | **15 accounts** (12 Mainnet, 3 Test) | `fixtures/` |
-| Test Suite | **818 passing** | `python -m unittest` |
+| Test Suite | **821 passing** | `python -m unittest` |
 | Integrity Assurance | **SHA-256 sidecars verified** | `validate.py` |
 | Safety Invariant | **Zero secret keys (`S...`)** | Validator enforced |
 <!-- METRICS:END -->
@@ -261,9 +261,12 @@ explain rather than a number to average out. Its first three runs, on 2026-11-05
 run, the run that opened issue #29 with no findings at ledger 5568533, and a run that found
 that issue by its state marker and left it alone. It triggers on `schedule` and
 `workflow_dispatch` only, never on a pull request, and its token can write issues in this
-repository and nothing else. The Gauge commit that action builds has no signer or threshold
-rule yet, so what that read can report today is a flag appearing, a home domain appearing, or
-the account ceasing to exist.
+repository and nothing else. The Gauge commit that action builds has no signer, threshold or
+home domain rule yet, so what that read can report today is a flag appearing or the account
+ceasing to exist. See
+[Weekly posture watch capabilities and limits](docs/consumers/posture-watch.md) for the exact
+workflow mechanics, the three drift categories, the shape-checked expectation fields, the
+`dry_run` input and the triage steps for issue #29.
 
 ## Status and licence
 
@@ -283,7 +286,10 @@ select a fixture by shape label and keep the expectation in Gauge, and
 `default-plain` as the false-positive baseline. Both were the
 reason this corpus exists, and neither has been pointed at these fixtures yet: that is gate G5, and
 until a consumer names the two or more files it reads in its own test suite the sentence above
-describes intent rather than a run.
+describes intent rather than a run. The
+[G5 evidence checklist](docs/consumers/g5-evidence.md) lists the consumer repository, commit,
+fixture paths, test names, command and real output a claim must include before the gate can be
+ticked.
 
 The third sibling is the one this corpus points at rather than the other way round:
 [stellar-posture-watch](https://github.com/posture-sec/stellar-posture-watch) is a scheduled
